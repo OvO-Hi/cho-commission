@@ -6,7 +6,6 @@ import LogoWithFallback from "@/components/LogoWithFallback";
 import { SETTING_KEYS } from "@/lib/admin/setting-keys";
 import { fetchListWithFallback } from "@/lib/i18n/fetchWithFallback";
 import { getCurrentLocale } from "@/lib/i18n/locale";
-import { getPageMessages } from "@/lib/i18n/page-messages";
 import { createClient } from "@/lib/supabase/server";
 
 // 어드민 사이트 설정 변경이 즉시 반영되도록 캐싱 비활성화.
@@ -22,7 +21,6 @@ const DEFAULTS = {
 export default async function Home() {
   const supabase = createClient();
   const locale = await getCurrentLocale();
-  const t = getPageMessages(locale);
 
   const [settingsData, bannerRes] = await Promise.all([
     fetchListWithFallback(
@@ -69,29 +67,32 @@ export default async function Home() {
       <section className="main-split">
         <aside className="left-panel">
           <div className="left-content">
-            {/* 로고는 전용 컴포넌트에서 onError fallback을 처리해,
-                마크업은 단순하게 유지하고 예외 처리를 분리했습니다. */}
-            <LogoWithFallback />
+            {/* 로고 + 메뉴를 한 묶음으로. 데스크탑에선 묶음 폭 = 메뉴 폭이 되고
+                로고는 그 가운데에 놓여, 메뉴 항목이 늘어도 로고가 메뉴 중앙을 따라간다.
+                모바일에선 display: contents 로 풀려 기존 세로 스택 그대로. */}
+            <div className="brand-stack">
+              {/* 로고는 전용 컴포넌트에서 onError fallback을 처리해,
+                  마크업은 단순하게 유지하고 예외 처리를 분리했습니다. */}
+              <div className="brand-logo">
+                <LogoWithFallback />
+              </div>
 
-            <nav className="left-nav">
-              {/* 정보 우선순위(안내 -> 작업 카테고리)를 사용자 요청에 맞춰 재정렬했습니다. */}
-              {/* next/link 로 클라이언트 사이드 라우팅을 적용해 페이지 전환 시 깜빡임을 줄입니다. */}
-              <Link href="/notice">Notice</Link>
-              <Link href="/live2d">Live2D</Link>
-              <Link href="/illust">Illust</Link>
-              {/* 외부 포트폴리오 사이트 — 새 탭으로 열고 ↗ 로 외부 링크임을 표시. */}
-              <a
-                href="https://cho-works.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${t.nav_portfolio} (${t.nav_external_aria})`}
-              >
-                {t.nav_portfolio}
-                <span className="nav-external-icon" aria-hidden>
-                  ↗
-                </span>
-              </a>
-            </nav>
+              <nav className="left-nav">
+                {/* 정보 우선순위(안내 -> 작업 카테고리)를 사용자 요청에 맞춰 재정렬했습니다. */}
+                {/* next/link 로 클라이언트 사이드 라우팅을 적용해 페이지 전환 시 깜빡임을 줄입니다. */}
+                <Link href="/notice">Notice</Link>
+                <Link href="/live2d">Live2D</Link>
+                <Link href="/illust">Illust</Link>
+                {/* 외부 포트폴리오 사이트 — 다른 메뉴처럼 언어 무관 영어 고정, 새 탭으로 연다. */}
+                <a
+                  href="https://cho-works.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Portfolio
+                </a>
+              </nav>
+            </div>
 
             <div className="left-contact">
               <p>
