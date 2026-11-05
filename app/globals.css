@@ -424,6 +424,15 @@ a {
   font-weight: 400;
 }
 
+/* 외부 링크 표시 — 텍스트보다 작게, 살짝 위로 띄워 보조 기호로만 보이게. */
+.nav-external-icon {
+  display: inline-block;
+  margin-left: 2px;
+  font-size: 0.7em;
+  vertical-align: super;
+  line-height: 0;
+}
+
 .left-contact {
   display: flex;
   flex-direction: column;

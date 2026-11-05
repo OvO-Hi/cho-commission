@@ -65,6 +65,10 @@ export type PageMessages = {
   submission_complete_sub: string;
   submission_title: string;
   attached_images_label: string;
+
+  // 메인 상단 nav 외부 링크
+  nav_portfolio: string;
+  nav_external_aria: string;
 };
 
 export const pageMessages: Record<Language, PageMessages> = {
@@ -117,6 +121,9 @@ export const pageMessages: Record<Language, PageMessages> = {
       "빠른 시일 내에 적어주신 연락처로 답변드리겠습니다",
     submission_title: "신청 내역",
     attached_images_label: "첨부 이미지",
+
+    nav_portfolio: "포트폴리오",
+    nav_external_aria: "새 탭에서 열림",
   },
 
   en: {
@@ -169,6 +176,9 @@ export const pageMessages: Record<Language, PageMessages> = {
       "We will get back to you at the contact you provided as soon as possible.",
     submission_title: "Submission details",
     attached_images_label: "Attached images",
+
+    nav_portfolio: "Portfolio",
+    nav_external_aria: "opens in a new tab",
   },
 
   jp: {
@@ -220,6 +230,9 @@ export const pageMessages: Record<Language, PageMessages> = {
       "ご記入いただいた連絡先に、できるだけ早くご連絡いたします。",
     submission_title: "申請内容",
     attached_images_label: "添付画像",
+
+    nav_portfolio: "ポートフォリオ",
+    nav_external_aria: "新しいタブで開きます",
   },
 };
 

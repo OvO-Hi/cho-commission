@@ -6,6 +6,7 @@ import LogoWithFallback from "@/components/LogoWithFallback";
 import { SETTING_KEYS } from "@/lib/admin/setting-keys";
 import { fetchListWithFallback } from "@/lib/i18n/fetchWithFallback";
 import { getCurrentLocale } from "@/lib/i18n/locale";
+import { getPageMessages } from "@/lib/i18n/page-messages";
 import { createClient } from "@/lib/supabase/server";
 
 // 어드민 사이트 설정 변경이 즉시 반영되도록 캐싱 비활성화.
@@ -21,6 +22,7 @@ const DEFAULTS = {
 export default async function Home() {
   const supabase = createClient();
   const locale = await getCurrentLocale();
+  const t = getPageMessages(locale);
 
   const [settingsData, bannerRes] = await Promise.all([
     fetchListWithFallback(
@@ -77,6 +79,18 @@ export default async function Home() {
               <Link href="/notice">Notice</Link>
               <Link href="/live2d">Live2D</Link>
               <Link href="/illust">Illust</Link>
+              {/* 외부 포트폴리오 사이트 — 새 탭으로 열고 ↗ 로 외부 링크임을 표시. */}
+              <a
+                href="https://cho-works.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${t.nav_portfolio} (${t.nav_external_aria})`}
+              >
+                {t.nav_portfolio}
+                <span className="nav-external-icon" aria-hidden>
+                  ↗
+                </span>
+              </a>
             </nav>
 
             <div className="left-contact">
