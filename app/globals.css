@@ -5275,3 +5275,692 @@ a {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* ─────────────────────────────────────────────────────────────
+   2026-12 추가: 상단 메뉴 줄바꿈, 협업 작가 코너, 모델 판매
+   카드 질감은 .l2d-card, 가격 색은 #ff8fb1, 포인트는 --mint-point / --yellow-accent 재사용.
+   ───────────────────────────────────────────────────────────── */
+
+/* 메뉴가 5개로 늘고 "모델 판매" 처럼 띄어쓰기 있는 라벨이 생겨,
+   항목 안에서는 줄바꿈하지 않고 공간이 모자라면 항목 단위로 다음 줄로 넘긴다. */
+.left-nav {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.left-nav a {
+  white-space: nowrap;
+}
+
+/* ─── 협업 작가 코너 ─── */
+.collab-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.collab-sub {
+  margin: 0;
+  padding-left: 4px;
+  font-size: 0.9rem;
+  color: #888;
+}
+
+.collab-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* 선택 시 테두리 대신 inset 링을 써서 카드 크기가 변하지 않게. */
+  box-shadow:
+    0 6px 24px rgba(58, 58, 58, 0.06),
+    inset 0 0 0 2px transparent;
+  transition: box-shadow 0.2s ease;
+}
+
+.collab-card.is-selected {
+  box-shadow:
+    0 6px 24px rgba(58, 58, 58, 0.06),
+    inset 0 0 0 2px var(--mint-point);
+}
+
+.collab-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.collab-category {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #7fbf5f;
+}
+
+.collab-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 7px 14px 7px 10px;
+  border: 1.5px solid rgba(158, 225, 122, 0.6);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.collab-check:hover {
+  background: rgba(158, 225, 122, 0.12);
+}
+
+.collab-check:focus-visible,
+.collab-summary-clear:focus-visible,
+.model-thumb-btn:focus-visible,
+.model-terms-toggle:focus-visible,
+.model-card:focus-visible {
+  outline: 2px solid var(--mint-point);
+  outline-offset: 2px;
+}
+
+.collab-check-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(158, 225, 122, 0.8);
+  background: #fff;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.collab-check.is-selected {
+  background: rgba(158, 225, 122, 0.16);
+  border-color: var(--mint-point);
+}
+
+.collab-check.is-selected .collab-check-box {
+  background: var(--mint-point);
+  border-color: var(--mint-point);
+}
+
+.collab-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.collab-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #555;
+  /* 설명 길이가 달라도 할인 박스와 링크가 카드 하단에 맞춰지도록. */
+  flex-grow: 1;
+}
+
+.collab-discount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(255, 233, 137, 0.28);
+}
+
+.collab-discount-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #666;
+}
+
+.collab-discount-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #ff8fb1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.collab-link {
+  align-self: flex-start;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #888;
+  transition: color 0.2s ease;
+}
+
+.collab-link:hover {
+  color: var(--mint-point);
+}
+
+/* 가격표 상단 "협업 할인 적용 중" 요약 */
+.collab-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: rgba(230, 254, 216, 0.85);
+  border: 1px solid rgba(158, 225, 122, 0.5);
+}
+
+.collab-summary-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 0.9rem;
+}
+
+.collab-summary-label {
+  font-weight: 600;
+  color: #6aa94b;
+}
+
+.collab-summary-text {
+  color: var(--text-main);
+}
+
+.collab-summary-amount {
+  margin-left: 8px;
+  font-weight: 700;
+  color: #ff8fb1;
+}
+
+.collab-summary-note {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.collab-summary-clear {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border: 1px solid rgba(58, 58, 58, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #666;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.collab-summary-clear:hover {
+  background: #fff;
+  color: var(--text-main);
+}
+
+/* 할인 적용된 가격: 원가 취소선(작게, 회색) + 할인가(기존 핑크 amount 그대로) */
+.collab-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.collab-price-original {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #aaa;
+}
+
+@media (max-width: 720px) {
+  .collab-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .collab-discount-value {
+    font-size: 1.4rem;
+  }
+}
+
+/* ─── 모델 판매: 목록 ─── */
+.model-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.model-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6px 24px rgba(58, 58, 58, 0.06);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.model-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(58, 58, 58, 0.1);
+}
+
+.model-thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--soft-pink);
+}
+
+.model-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.2s ease;
+}
+
+.model-card.is-sold-out .model-thumb-img {
+  filter: brightness(0.62) saturate(0.7);
+}
+
+.model-thumb-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+
+.model-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 18px;
+}
+
+.model-card-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.model-card-price {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ff8fb1;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-card.is-sold-out .model-card-price {
+  color: #aaa;
+}
+
+.model-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.model-badge-on-sale {
+  background: rgba(255, 255, 255, 0.92);
+  color: #6aa94b;
+  border: 1px solid rgba(158, 225, 122, 0.7);
+}
+
+/* 판매완료는 어두운 썸네일 위에서도 눈에 띄게 진한 배경 + 흰 글자. */
+.model-badge-sold-out {
+  background: #3a3a3a;
+  color: #fff;
+  border: 1px solid #3a3a3a;
+}
+
+/* ─── 모델 판매: 상세 ─── */
+.model-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.model-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.model-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 4px 16px rgba(58, 58, 58, 0.08);
+}
+
+.model-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.model-main-image {
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6px 24px rgba(58, 58, 58, 0.06);
+}
+
+.model-main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.model-thumbs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.model-thumb-btn {
+  display: block;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+  opacity: 0.7;
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.model-thumb-btn:hover {
+  opacity: 1;
+}
+
+.model-thumb-btn.is-active {
+  opacity: 1;
+  border-color: var(--mint-point);
+}
+
+.model-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.model-info {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.model-info-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(58, 58, 58, 0.06);
+}
+
+.model-info-name {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.model-info-price {
+  font-size: 1.6rem;
+}
+
+.model-info-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.model-info-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.model-info-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: #555;
+  white-space: pre-line;
+}
+
+.model-info-list {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #555;
+}
+
+.model-info-list li::marker {
+  color: var(--mint-point);
+}
+
+.model-terms {
+  position: relative;
+  max-height: 7.5em;
+  overflow: hidden;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: #666;
+  white-space: pre-line;
+}
+
+/* 접힌 상태에서 아래쪽을 흐리게 해 내용이 더 있다는 걸 보여준다. */
+.model-terms::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3em;
+  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95));
+  pointer-events: none;
+}
+
+.model-terms.is-open {
+  max-height: none;
+}
+
+.model-terms.is-open::after {
+  display: none;
+}
+
+.model-terms-toggle {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #7fbf5f;
+  cursor: pointer;
+}
+
+.model-terms-toggle:hover {
+  text-decoration: underline;
+}
+
+.model-inquiry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.model-inquiry-btn {
+  width: 100%;
+  font-family: inherit;
+}
+
+.model-inquiry-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #888;
+  text-align: center;
+}
+
+.model-back-link {
+  align-self: center;
+  font-size: 0.86rem;
+  color: #888;
+  transition: color 0.2s ease;
+}
+
+.model-back-link:hover {
+  color: var(--mint-point);
+}
+
+/* 구매 문의 모달: 어드민 로그인 모달의 overlay/card/close 를 재사용하고 내용만 추가 */
+.model-modal {
+  max-width: 440px;
+}
+
+.model-modal-title {
+  margin-bottom: 6px;
+}
+
+.model-modal-model {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ff8fb1;
+}
+
+.model-modal-body {
+  margin: 0 0 20px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: #555;
+}
+
+.model-modal-contacts {
+  list-style: none;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(230, 254, 216, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.model-modal-contacts li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.model-modal-contact-label {
+  min-width: 84px;
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.model-modal-contacts a {
+  color: var(--text-main);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.model-modal-contacts a:hover {
+  color: #6aa94b;
+  text-decoration: underline;
+}
+
+@media (max-width: 1024px) {
+  .model-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 880px) {
+  .model-detail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .model-grid {
+    gap: 12px;
+  }
+
+  .model-card {
+    border-radius: 14px;
+  }
+
+  .model-card-body {
+    padding: 10px 12px 14px;
+  }
+
+  .model-card-name,
+  .model-card-price {
+    font-size: 0.9rem;
+  }
+
+  .model-info-name {
+    font-size: 1.5rem;
+  }
+
+  .model-thumb-btn {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-card,
+  .model-card:hover {
+    transition: none;
+    transform: none;
+  }
+}

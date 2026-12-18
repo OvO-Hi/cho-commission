@@ -1,6 +1,10 @@
 import Link from "next/link";
 
 import BackToTopButton from "@/components/BackToTopButton";
+import CollabArtistSection from "@/components/collab/CollabArtistSection";
+import CollabDiscountSummary from "@/components/collab/CollabDiscountSummary";
+import CollabPriceAmount from "@/components/collab/CollabPriceAmount";
+import CollabSelectionProvider from "@/components/collab/CollabSelectionProvider";
 import CommissionFormCTA from "@/components/CommissionFormCTA";
 import LanguageToggle from "@/components/LanguageToggle";
 import Live2DCommissionForm from "@/components/Live2DCommissionForm";
@@ -15,6 +19,7 @@ import {
 } from "@/lib/i18n/fetchWithFallback";
 import { formatPrice } from "@/lib/i18n/formatPrice";
 import { getCurrentLocale } from "@/lib/i18n/locale";
+import { getCollabArtists } from "@/lib/mock/collab-artists";
 import {
   formatSlotCount,
   formatSlotItemAria,
@@ -165,6 +170,15 @@ export default async function Live2DPage() {
     items: typeItems.filter((item) => item.type_id === t.id),
   }));
 
+  // 협업 작가 (1단계 목업). 할인 금액은 가격 row 와 같은 language 값으로 계산해야
+  // 통화가 섞이지 않는다. 가격 list 는 통째로 fallback 되므로 첫 row 의 language 로 충분.
+  const collabArtists = await getCollabArtists(locale);
+  const priceLanguage = liveMains[0]?.language ?? locale;
+  const pricingArtists =
+    priceLanguage === locale
+      ? collabArtists
+      : await getCollabArtists(priceLanguage);
+
   const slotState = (slotsRes.data ?? []).map((s) => s.is_filled);
   // 설정이 없으면 'open' 으로 간주(기본 열림). 명시적으로 'false' 일 때만 닫힘.
   const isOpen = openSetting?.value !== "false";
@@ -278,10 +292,26 @@ export default async function Live2DPage() {
           </ScrollReveal>
         )}
 
+        {/* 협업 작가 + 가격 안내는 같은 선택 상태를 공유한다.
+            협업 작가 섹션을 가격표 바로 위에 둔 이유: 작업 타입 안내에서 "일러스트 + 리깅" 을
+            읽은 직후라 할인 대상이 자연스럽게 이어지고, 선택 시 아래 가격표 상단에 요약이
+            나타나므로 클릭한 카드가 밀려 움직이지 않는다. */}
+        <CollabSelectionProvider validIds={collabArtists.map((a) => a.id)}>
+        {collabArtists.length > 0 && (
+          <ScrollReveal>
+            <CollabArtistSection artists={collabArtists} locale={locale} />
+          </ScrollReveal>
+        )}
+
         {/* 3. 가격 안내 — 메인 카드들 + 공통 추가금 카드. 어드민 가격 관리 페이지에서 관리. */}
         <ScrollReveal>
         <section className="l2d-section">
           <h2 className="l2d-section-title">{pageMessages.section_price}</h2>
+          <CollabDiscountSummary
+            artists={collabArtists}
+            pricingArtists={pricingArtists}
+            locale={locale}
+          />
           {liveMains.length === 0 ? (
             <div className="l2d-card l2d-form-placeholder">
               <p>{pageMessages.price_preparing}</p>
@@ -301,9 +331,17 @@ export default async function Live2DPage() {
                   <article key={main.id} className="l2d-card l2d-pricecard">
                     <h3 className="l2d-pricecard-title">{main.item_name}</h3>
                     <div className="l2d-pricecard-header">
-                      <p className="l2d-pricecard-amount">
-                        {formatPrice(main.price, main.language)}
-                      </p>
+                      {/* 협업 할인은 "일러스트 + 리깅"(main_type=rigging) 메인 가격에만 적용. */}
+                      <CollabPriceAmount
+                        price={main.price}
+                        language={main.language}
+                        eligible={main.main_type === "rigging"}
+                        pricingArtists={pricingArtists}
+                        labels={{
+                          original: pageMessages.collab_original_price,
+                          discounted: pageMessages.collab_discounted_price,
+                        }}
+                      />
                       {main.description && (
                         <p className="l2d-pricecard-base">
                           ({main.description})
@@ -347,6 +385,7 @@ export default async function Live2DPage() {
           )}
         </section>
         </ScrollReveal>
+        </CollabSelectionProvider>
 
         {/* 4. 신청서 작성. formStatus 에 따라 폼 또는 안내 메시지를 분기 렌더.
             id="commission-form" 은 CommissionFormCTA 의 IntersectionObserver 타깃. */}
