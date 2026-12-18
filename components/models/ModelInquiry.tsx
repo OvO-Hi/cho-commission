@@ -138,24 +138,34 @@ export default function ModelInquiry({
               <ul className="model-modal-contacts">
                 <li>
                   <span className="model-modal-contact-label">
-                    {guide.xLabel} :
+                    {guide.xLabel}
+                    <span className="model-modal-contact-colon" aria-hidden="true">
+                      {" :"}
+                    </span>
                   </span>
-                  <a
-                    href={`https://x.com/${encodeURIComponent(xHandle)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {contact.x}
-                  </a>
+                  <span className="model-modal-contact-value">
+                    <a
+                      href={`https://x.com/${encodeURIComponent(xHandle)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {contact.x}
+                    </a>
+                  </span>
                 </li>
                 <li>
                   <span className="model-modal-contact-label">
-                    {guide.emailLabel} :
+                    {guide.emailLabel}
+                    <span className="model-modal-contact-colon" aria-hidden="true">
+                      {" :"}
+                    </span>
                   </span>
-                  <CopyEmailButton
-                    email={contact.email}
-                    labels={{ hint: labels.copyHint, copied: labels.copied }}
-                  />
+                  <span className="model-modal-contact-value">
+                    <CopyEmailButton
+                      email={contact.email}
+                      labels={{ hint: labels.copyHint, copied: labels.copied }}
+                    />
+                  </span>
                 </li>
               </ul>
               <p className="model-modal-closing">{guide.closing}</p>

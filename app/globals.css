@@ -5867,26 +5867,36 @@ a {
 .model-modal-contacts {
   list-style: none;
   margin: 0;
-  padding: 16px 18px;
+  /* 아래쪽은 메일 주소 밑에 확보한 안내 줄(.model-copy-status) 이 여백 역할을 해서 padding 을 줄인다. */
+  padding: 16px 18px 6px;
   border-radius: 12px;
   background: rgba(230, 254, 216, 0.6);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  /* 데스크톱: 라벨 칸은 가장 긴 라벨 폭(max-content)만큼, 값은 나머지. li 는 subgrid 로 같은 열을 쓴다. */
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 10px;
   font-size: 0.9rem;
 }
 
 .model-modal-contacts li {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
 }
 
 .model-modal-contact-label {
-  flex-shrink: 0;
-  min-width: 84px;
+  /* 값(0.9rem) 첫 줄과 세로 가운데를 맞춘다. */
+  line-height: 1.6rem;
   font-size: 0.8rem;
   color: #888;
+  white-space: nowrap;
+}
+
+.model-modal-contact-value {
+  min-width: 0;
+  line-height: 1.6rem;
 }
 
 .model-modal-contacts a {
@@ -5951,11 +5961,10 @@ a {
 
 /* 구매 문의 모달: 메일 주소 클릭 복사 */
 .model-copy {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  flex: 1;
+  /* 주소 버튼 아래에 "복사되었습니다" 줄을 항상 확보해 둬서, 안내가 나타날 때 박스 높이가 바뀌지 않는다. */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
 }
 
@@ -5992,8 +6001,11 @@ a {
 
 /* clipboard 를 못 쓸 때 코드로 선택한 주소가 보이도록 버튼 안 텍스트도 선택 가능하게. */
 .model-copy-text {
-  /* 공간이 충분하면 한 줄, 아주 좁을 때만 주소 중간에서 줄바꿈. */
-  overflow-wrap: anywhere;
+  /* 주소는 항상 한 줄. 설정값이 아주 긴 주소로 바뀌어 칸을 넘을 때만 말줄임 (복사는 전체 주소). */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   user-select: text;
   -webkit-user-select: text;
 }
@@ -6008,9 +6020,39 @@ a {
 }
 
 .model-copy-status {
+  min-height: 1.1rem;
   font-size: 0.78rem;
+  line-height: 1.1rem;
   font-weight: 600;
   color: #6aa94b;
+}
+
+/* 모바일(sm 미만): 항목마다 라벨 위, 값 아래로 쌓는다. */
+@media (max-width: 639.98px) {
+  .model-modal.admin-modal-card {
+    padding: 28px 22px;
+  }
+
+  .model-modal-contacts {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 14px;
+    padding: 14px 16px 4px;
+  }
+
+  .model-modal-contacts li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
+  .model-modal-contact-label {
+    line-height: 1.3;
+    font-size: 0.75rem;
+    color: #999;
+  }
+
+  .model-modal-contact-colon {
+    display: none;
+  }
 }
 
 /* ─── 커스텀 마우스 커서 (2026-12) ───
