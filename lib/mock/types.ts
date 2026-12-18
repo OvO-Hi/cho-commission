@@ -48,11 +48,10 @@ export type SaleModel = {
   images: string[];
   youtube_url: string | null;
   description: string;
-  // 아래 세 필드는 줄바꿈으로 항목을 나눈 여러 줄 텍스트. 2단계 어드민에서 textarea 로
+  // 아래 두 필드는 줄바꿈으로 항목을 나눈 여러 줄 텍스트. 2단계 어드민에서 textarea 로
   // 한 줄에 한 항목씩 입력하는 방식과 맞췄고, 화면에서는 splitLines 로 목록 렌더링한다.
   included_files: string;
   included_elements: string;
-  terms: string;
   sort_order: number;
   language: Language;
 };
@@ -64,7 +63,6 @@ export type MockSaleModel = Omit<
   | "description"
   | "included_files"
   | "included_elements"
-  | "terms"
   | "language"
 > & {
   name: Localized<string>;
@@ -72,5 +70,4 @@ export type MockSaleModel = Omit<
   description: Localized<string>;
   included_files: Localized<string>;
   included_elements: Localized<string>;
-  terms: Localized<string>;
 };

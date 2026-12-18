@@ -4,26 +4,29 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
+import type { ModelPurchaseGuide } from "@/lib/mock/purchase-guide";
+
 import CopyEmailButton from "./CopyEmailButton";
 
-// "구매 문의" 버튼 + 모달.
+// "구매 문의" 버튼 + 모델 구매 안내 모달.
+// 모달 문구(guide) 는 공통 설정값(lib/mock/purchase-guide.ts, 2단계에서 어드민 관리) 이고,
+// 연락처 값(contact) 은 settings 의 sns_x / sns_email.
 // 판매완료면 버튼을 비활성화하고 아래에 안내 문구를 둔다.
 // 모달: Esc / 바깥(overlay) 클릭으로 닫힘, 열리면 닫기 버튼에 포커스, Tab 은 모달 안에서만 순환,
 // 닫히면 원래 버튼으로 포커스 복귀, 열려 있는 동안 배경 스크롤 잠금.
 // 모달은 body 로 portal 한다. 부모 .l2d-card 의 backdrop-filter 가 position: fixed 의
 // 기준 박스를 카드로 바꿔, 그 안에 두면 overlay 가 화면 전체를 덮지 못하기 때문.
 export default function ModelInquiry({
-  modelName,
   soldOut,
   contact,
+  guide,
   labels,
 }: {
-  modelName: string;
   soldOut: boolean;
   contact: { x: string; email: string };
+  guide: ModelPurchaseGuide;
   labels: {
     button: string;
-    body: string;
     soldOutNote: string;
     close: string;
     copyHint: string;
@@ -122,13 +125,21 @@ export default function ModelInquiry({
                 <X size={18} aria-hidden="true" />
               </button>
               <h2 id={titleId} className="admin-modal-title model-modal-title">
-                {labels.button}
+                {guide.title}
               </h2>
-              <p className="model-modal-model">{modelName}</p>
-              <p className="model-modal-body">{labels.body}</p>
+              {guide.paragraphs.map((p, i) => (
+                <p key={i} className="model-modal-body">
+                  {p}
+                </p>
+              ))}
+              <h3 className="model-modal-contact-heading">
+                {guide.contactHeading}
+              </h3>
               <ul className="model-modal-contacts">
                 <li>
-                  <span className="model-modal-contact-label">X(Twitter)</span>
+                  <span className="model-modal-contact-label">
+                    {guide.xLabel} :
+                  </span>
                   <a
                     href={`https://x.com/${encodeURIComponent(xHandle)}`}
                     target="_blank"
@@ -138,13 +149,16 @@ export default function ModelInquiry({
                   </a>
                 </li>
                 <li>
-                  <span className="model-modal-contact-label">Email</span>
+                  <span className="model-modal-contact-label">
+                    {guide.emailLabel} :
+                  </span>
                   <CopyEmailButton
                     email={contact.email}
                     labels={{ hint: labels.copyHint, copied: labels.copied }}
                   />
                 </li>
               </ul>
+              <p className="model-modal-closing">{guide.closing}</p>
             </div>
           </div>,
           document.body,

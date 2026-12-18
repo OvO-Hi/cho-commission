@@ -7,11 +7,13 @@ import LanguageToggle from "@/components/LanguageToggle";
 import ModelGallery from "@/components/models/ModelGallery";
 import ModelInquiry from "@/components/models/ModelInquiry";
 import ModelStatusBadge from "@/components/models/ModelStatusBadge";
-import ModelTerms from "@/components/models/ModelTerms";
+import ModelTermsSection from "@/components/models/ModelTermsSection";
 import { formatPrice } from "@/lib/i18n/formatPrice";
 import { getCurrentLocale } from "@/lib/i18n/locale";
 import { getPageMessages } from "@/lib/i18n/page-messages";
+import { getModelPurchaseGuide } from "@/lib/mock/purchase-guide";
 import { getSaleModelBySlug } from "@/lib/mock/sale-models";
+import { getCommonTerms } from "@/lib/notice/common-terms";
 import { getSiteContact } from "@/lib/site-contact";
 import { splitLines } from "@/lib/utils/split-lines";
 
@@ -28,9 +30,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ModelDetailPage({ params }: Props) {
   const locale = await getCurrentLocale();
   const m = getPageMessages(locale);
-  const [model, contact] = await Promise.all([
+  const [model, contact, guide, commonTerms] = await Promise.all([
     getSaleModelBySlug(params.slug, locale),
     getSiteContact(locale),
+    getModelPurchaseGuide(locale),
+    getCommonTerms(locale),
   ]);
   if (!model) notFound();
 
@@ -38,7 +42,6 @@ export default async function ModelDetailPage({ params }: Props) {
   // 여러 줄 텍스트 → 한 줄에 한 항목.
   const files = splitLines(model.included_files);
   const elements = splitLines(model.included_elements);
-  const terms = splitLines(model.terms);
 
   return (
     <main className="l2d-shell">
@@ -103,24 +106,12 @@ export default async function ModelDetailPage({ params }: Props) {
               </section>
             )}
 
-            {terms.length > 0 && (
-              <ModelTerms
-                terms={terms}
-                labels={{
-                  title: m.model_terms,
-                  expand: m.model_terms_expand,
-                  collapse: m.model_terms_collapse,
-                }}
-              />
-            )}
-
             <ModelInquiry
-              modelName={model.name}
               soldOut={soldOut}
               contact={contact}
+              guide={guide}
               labels={{
                 button: m.model_inquiry,
-                body: m.model_inquiry_body,
                 soldOutNote: m.model_sold_out_note,
                 close: m.modal_close,
                 copyHint: m.model_copy_hint,
@@ -133,6 +124,9 @@ export default async function ModelDetailPage({ params }: Props) {
             </Link>
           </div>
         </div>
+
+        {/* 이용 규약: 모델별 입력이 아니라 기존 공지사항 목록 + 저작권 범위 표를 재사용하는 공통 블록 */}
+        <ModelTermsSection data={commonTerms} locale={locale} />
       </div>
     </main>
   );

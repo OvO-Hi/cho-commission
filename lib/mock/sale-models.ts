@@ -2,45 +2,16 @@
 // 모두 창작 캐릭터. 이미지는 public/mock/models 의 플레이스홀더 SVG.
 // TODO: en / jp 는 임시 번역. 확정 문구로 교체.
 //
-// 포함 파일 / 포함 요소 / 이용 규약은 "한 줄에 한 항목" 여러 줄 텍스트 (lines() 로 합침).
+// 포함 파일 / 포함 요소는 "한 줄에 한 항목" 여러 줄 텍스트 (lines() 로 합침).
 // 2단계 어드민에서 textarea 에 줄바꿈으로 입력하는 값과 같은 모양이다.
+// 이용 규약은 모델별 입력이 아니라 공통 블록(기존 공지사항 목록 + 저작권 범위 표,
+// components/models/ModelTermsSection.tsx) 이라 여기에는 없다.
 
 import type { Language } from "@/types/database";
 
 import type { Localized, MockSaleModel, SaleModel } from "./types";
 
 const lines = (...items: string[]) => items.join("\n");
-
-// 이용 규약은 세 모델 공통.
-const TERMS: Localized<string> = {
-  ko: lines(
-    "구매자 본인 1인만 사용 가능합니다.",
-    "방송, 영상 등 수익 활동에 사용하실 수 있습니다.",
-    "모델 데이터의 재판매, 양도, 재배포는 금지합니다.",
-    "색상 변경 등 가벼운 수정은 가능하며, 수정본의 배포는 금지합니다.",
-    "AI 학습 용도로 사용할 수 없습니다.",
-    "프로필 등에 제작자 표기를 부탁드립니다.",
-    "데이터 상품 특성상 전달 후 환불은 어렵습니다.",
-  ),
-  en: lines(
-    "Only the purchaser may use the model (one person only).",
-    "You may use it for monetized activities such as streams and videos.",
-    "Reselling, transferring or redistributing the model data is prohibited.",
-    "Light edits such as color changes are allowed, but distributing edited versions is prohibited.",
-    "The model may not be used for AI training.",
-    "Please credit the creator on your profile or similar.",
-    "As a data product, refunds are not possible after delivery.",
-  ),
-  jp: lines(
-    "ご購入者様ご本人お一人のみご利用いただけます。",
-    "配信、動画などの収益活動にご利用いただけます。",
-    "モデルデータの転売、譲渡、再配布は禁止です。",
-    "色変更などの軽い修正は可能ですが、修正版の配布は禁止です。",
-    "AI学習の用途にはご利用いただけません。",
-    "プロフィールなどへの制作者表記をお願いいたします。",
-    "データ商品の特性上、お渡し後の返金はできかねます。",
-  ),
-};
 
 const mockImages = (key: string) =>
   [1, 2, 3].map((n) => `/mock/models/${key}-${n}.svg`);
@@ -114,7 +85,6 @@ const MOCK_SALE_MODELS: MockSaleModel[] = [
         "髪、耳、リボン、エプロンの物理演算",
       ),
     },
-    terms: TERMS,
     sort_order: 1,
   },
   {
@@ -181,7 +151,6 @@ const MOCK_SALE_MODELS: MockSaleModel[] = [
         "髪、帽子、マント、しっぽの物理演算",
       ),
     },
-    terms: TERMS,
     sort_order: 2,
   },
   {
@@ -251,7 +220,6 @@ const MOCK_SALE_MODELS: MockSaleModel[] = [
         "髪、耳、ひまわり飾り、スカートの物理演算",
       ),
     },
-    terms: TERMS,
     sort_order: 3,
   },
 ];
@@ -269,7 +237,6 @@ function resolve(m: MockSaleModel, lang: Language): SaleModel {
     description: m.description[lang],
     included_files: m.included_files[lang],
     included_elements: m.included_elements[lang],
-    terms: m.terms[lang],
     sort_order: m.sort_order,
     language: lang,
   };

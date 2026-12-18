@@ -90,10 +90,7 @@ export type PageMessages = {
   model_included_files: string;
   model_included_elements: string;
   model_terms: string;
-  model_terms_expand: string;
-  model_terms_collapse: string;
   model_inquiry: string;
-  model_inquiry_body: string;
   model_sold_out_note: string;
   model_gallery_aria: string;
   model_video_title: string;
@@ -174,11 +171,7 @@ export const pageMessages: Record<Language, PageMessages> = {
     model_included_files: "포함 파일",
     model_included_elements: "포함 요소",
     model_terms: "이용 규약",
-    model_terms_expand: "펼치기",
-    model_terms_collapse: "접기",
     model_inquiry: "구매 문의",
-    model_inquiry_body:
-      "아래 연락처로 원하시는 모델 이름을 적어 문의해 주세요. 결제 방법과 파일 전달 일정은 문의 후 안내해 드립니다.",
     model_sold_out_note: "판매가 완료된 모델이라 구매 문의를 받지 않습니다.",
     model_gallery_aria: "모델 이미지",
     model_video_title: "모델 소개 영상",
@@ -259,11 +252,7 @@ export const pageMessages: Record<Language, PageMessages> = {
     model_included_files: "Included files",
     model_included_elements: "Included features",
     model_terms: "Terms of use",
-    model_terms_expand: "Show more",
-    model_terms_collapse: "Show less",
     model_inquiry: "Purchase inquiry",
-    model_inquiry_body:
-      "Please contact us below with the name of the model you want. We will explain payment and file delivery after your inquiry.",
     model_sold_out_note:
       "This model is sold out, so purchase inquiries are closed.",
     model_gallery_aria: "Model images",
@@ -344,11 +333,7 @@ export const pageMessages: Record<Language, PageMessages> = {
     model_included_files: "同梱ファイル",
     model_included_elements: "含まれる要素",
     model_terms: "利用規約",
-    model_terms_expand: "すべて表示",
-    model_terms_collapse: "閉じる",
     model_inquiry: "購入のお問い合わせ",
-    model_inquiry_body:
-      "ご希望のモデル名を添えて、下記の連絡先までお問い合わせください。お支払い方法とファイルのお渡し日程は、お問い合わせ後にご案内いたします。",
     model_sold_out_note:
       "このモデルは完売のため、購入のお問い合わせは受け付けておりません。",
     model_gallery_aria: "モデル画像",
