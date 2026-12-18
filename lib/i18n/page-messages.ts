@@ -66,8 +66,6 @@ export type PageMessages = {
   submission_title: string;
   attached_images_label: string;
 
-  // 상단 메뉴 (메인 페이지)
-  nav_models: string;
 
   // 협업 작가 코너 (Live2D)
   collab_section_title: string;
@@ -81,7 +79,8 @@ export type PageMessages = {
   collab_original_price: string;
   collab_discounted_price: string;
 
-  // 모델 판매
+  // 모델 판매 (상단 메뉴 라벨은 다른 메뉴처럼 영어 고정 "Model" 이라 여기 없음)
+  models_title: string;
   models_subtitle: string;
   models_empty: string;
   model_status_on_sale: string;
@@ -99,6 +98,8 @@ export type PageMessages = {
   model_gallery_aria: string;
   model_video_title: string;
   modal_close: string;
+  model_copy_hint: string;
+  model_copied: string;
 };
 
 export const pageMessages: Record<Language, PageMessages> = {
@@ -152,21 +153,20 @@ export const pageMessages: Record<Language, PageMessages> = {
     submission_title: "신청 내역",
     attached_images_label: "첨부 이미지",
 
-    nav_models: "모델 판매",
-
     collab_section_title: "협업 작가",
-    collab_section_sub: "함께 신청하시면 할인을 받으실 수 있어요.",
+    collab_section_sub: "함께 신청하시면 할인을 받으실 수 있습니다.",
     collab_discount_label: "동시 신청 할인",
     collab_view_artist: "작가님 보러가기 →",
     collab_select: "선택하기",
     collab_applied_label: "협업 할인 적용 중",
-    collab_applies_to: "일러스트 + 리깅 가격에 적용돼요",
+    collab_applies_to: "일러스트 + 리깅 가격에 적용됩니다",
     collab_clear_all: "전체 해제",
     collab_original_price: "할인 전 가격",
     collab_discounted_price: "할인 적용 가격",
 
-    models_subtitle: "바로 사용할 수 있는 Live2D 모델을 판매해요.",
-    models_empty: "지금은 판매 중인 모델이 없어요.",
+    models_title: "모델 판매",
+    models_subtitle: "바로 사용할 수 있는 Live2D 모델을 판매합니다.",
+    models_empty: "지금은 판매 중인 모델이 없습니다.",
     model_status_on_sale: "판매중",
     model_status_sold_out: "판매완료",
     model_back_to_list: "← 목록으로",
@@ -178,11 +178,13 @@ export const pageMessages: Record<Language, PageMessages> = {
     model_terms_collapse: "접기",
     model_inquiry: "구매 문의",
     model_inquiry_body:
-      "아래 연락처로 원하시는 모델 이름을 적어 문의해 주세요. 결제 방법과 파일 전달 일정은 문의 후 안내해 드려요.",
-    model_sold_out_note: "판매가 완료된 모델이라 구매 문의를 받지 않아요.",
+      "아래 연락처로 원하시는 모델 이름을 적어 문의해 주세요. 결제 방법과 파일 전달 일정은 문의 후 안내해 드립니다.",
+    model_sold_out_note: "판매가 완료된 모델이라 구매 문의를 받지 않습니다.",
     model_gallery_aria: "모델 이미지",
     model_video_title: "모델 소개 영상",
     modal_close: "닫기",
+    model_copy_hint: "누르면 메일 주소가 복사됩니다",
+    model_copied: "복사되었습니다",
   },
 
   en: {
@@ -236,8 +238,6 @@ export const pageMessages: Record<Language, PageMessages> = {
     submission_title: "Submission details",
     attached_images_label: "Attached images",
 
-    nav_models: "Models",
-
     collab_section_title: "Collaborating artists",
     collab_section_sub: "Apply together and get a discount.",
     collab_discount_label: "Bundle discount",
@@ -249,6 +249,7 @@ export const pageMessages: Record<Language, PageMessages> = {
     collab_original_price: "Original price",
     collab_discounted_price: "Discounted price",
 
+    models_title: "Models",
     models_subtitle: "Ready to use Live2D models for sale.",
     models_empty: "No models are available right now.",
     model_status_on_sale: "On sale",
@@ -268,6 +269,8 @@ export const pageMessages: Record<Language, PageMessages> = {
     model_gallery_aria: "Model images",
     model_video_title: "Model showcase video",
     modal_close: "Close",
+    model_copy_hint: "Click to copy the email address",
+    model_copied: "Copied",
   },
 
   jp: {
@@ -320,8 +323,6 @@ export const pageMessages: Record<Language, PageMessages> = {
     submission_title: "申請内容",
     attached_images_label: "添付画像",
 
-    nav_models: "モデル販売",
-
     collab_section_title: "コラボ作家",
     collab_section_sub: "一緒にお申し込みいただくと割引が受けられます。",
     collab_discount_label: "同時申込割引",
@@ -333,6 +334,7 @@ export const pageMessages: Record<Language, PageMessages> = {
     collab_original_price: "割引前の価格",
     collab_discounted_price: "割引後の価格",
 
+    models_title: "モデル販売",
     models_subtitle: "すぐに使えるLive2Dモデルを販売しています。",
     models_empty: "現在販売中のモデルはありません。",
     model_status_on_sale: "販売中",
@@ -352,6 +354,8 @@ export const pageMessages: Record<Language, PageMessages> = {
     model_gallery_aria: "モデル画像",
     model_video_title: "モデル紹介動画",
     modal_close: "閉じる",
+    model_copy_hint: "クリックでメールアドレスをコピーします",
+    model_copied: "コピーしました",
   },
 };
 

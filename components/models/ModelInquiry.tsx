@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
+import CopyEmailButton from "./CopyEmailButton";
+
 // "구매 문의" 버튼 + 모달.
 // 판매완료면 버튼을 비활성화하고 아래에 안내 문구를 둔다.
 // 모달: Esc / 바깥(overlay) 클릭으로 닫힘, 열리면 닫기 버튼에 포커스, Tab 은 모달 안에서만 순환,
@@ -24,6 +26,8 @@ export default function ModelInquiry({
     body: string;
     soldOutNote: string;
     close: string;
+    copyHint: string;
+    copied: string;
   };
 }) {
   const [open, setOpen] = useState(false);
@@ -135,7 +139,10 @@ export default function ModelInquiry({
                 </li>
                 <li>
                   <span className="model-modal-contact-label">Email</span>
-                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                  <CopyEmailButton
+                    email={contact.email}
+                    labels={{ hint: labels.copyHint, copied: labels.copied }}
+                  />
                 </li>
               </ul>
             </div>

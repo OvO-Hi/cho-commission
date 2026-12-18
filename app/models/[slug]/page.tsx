@@ -13,6 +13,7 @@ import { getCurrentLocale } from "@/lib/i18n/locale";
 import { getPageMessages } from "@/lib/i18n/page-messages";
 import { getSaleModelBySlug } from "@/lib/mock/sale-models";
 import { getSiteContact } from "@/lib/site-contact";
+import { splitLines } from "@/lib/utils/split-lines";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,10 @@ export default async function ModelDetailPage({ params }: Props) {
   if (!model) notFound();
 
   const soldOut = model.status === "sold_out";
+  // 여러 줄 텍스트 → 한 줄에 한 항목.
+  const files = splitLines(model.included_files);
+  const elements = splitLines(model.included_elements);
+  const terms = splitLines(model.terms);
 
   return (
     <main className="l2d-shell">
@@ -74,33 +79,33 @@ export default async function ModelDetailPage({ params }: Props) {
               <p className="model-info-text">{model.description}</p>
             </section>
 
-            {model.included_files.length > 0 && (
+            {files.length > 0 && (
               <section className="model-info-block">
                 <h2 className="model-info-title">{m.model_included_files}</h2>
                 <ul className="model-info-list">
-                  {model.included_files.map((f) => (
-                    <li key={f}>{f}</li>
+                  {files.map((f, i) => (
+                    <li key={i}>{f}</li>
                   ))}
                 </ul>
               </section>
             )}
 
-            {model.included_elements.length > 0 && (
+            {elements.length > 0 && (
               <section className="model-info-block">
                 <h2 className="model-info-title">
                   {m.model_included_elements}
                 </h2>
                 <ul className="model-info-list">
-                  {model.included_elements.map((el) => (
-                    <li key={el}>{el}</li>
+                  {elements.map((el, i) => (
+                    <li key={i}>{el}</li>
                   ))}
                 </ul>
               </section>
             )}
 
-            {model.terms && (
+            {terms.length > 0 && (
               <ModelTerms
-                terms={model.terms}
+                terms={terms}
                 labels={{
                   title: m.model_terms,
                   expand: m.model_terms_expand,
@@ -118,6 +123,8 @@ export default async function ModelDetailPage({ params }: Props) {
                 body: m.model_inquiry_body,
                 soldOutNote: m.model_sold_out_note,
                 close: m.modal_close,
+                copyHint: m.model_copy_hint,
+                copied: m.model_copied,
               }}
             />
 

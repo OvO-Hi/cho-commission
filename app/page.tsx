@@ -6,7 +6,6 @@ import LogoWithFallback from "@/components/LogoWithFallback";
 import { SETTING_KEYS } from "@/lib/admin/setting-keys";
 import { fetchListWithFallback } from "@/lib/i18n/fetchWithFallback";
 import { getCurrentLocale } from "@/lib/i18n/locale";
-import { getPageMessages } from "@/lib/i18n/page-messages";
 import { createClient } from "@/lib/supabase/server";
 
 // 어드민 사이트 설정 변경이 즉시 반영되도록 캐싱 비활성화.
@@ -84,8 +83,7 @@ export default async function Home() {
                 <Link href="/notice">Notice</Link>
                 <Link href="/live2d">Live2D</Link>
                 <Link href="/illust">Illust</Link>
-                {/* 모델 판매는 다른 영문 고정 메뉴와 달리 요청에 따라 locale 별 라벨. */}
-                <Link href="/models">{getPageMessages(locale).nav_models}</Link>
+                <Link href="/models">Model</Link>
                 {/* 외부 포트폴리오 사이트 — 다른 메뉴처럼 언어 무관 영어 고정, 새 탭으로 연다. */}
                 <a
                   href="https://cho-works.vercel.app"

@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getCurrentLocale();
-  return { title: `${getPageMessages(locale).nav_models} | STUDIO CHO` };
+  return { title: `${getPageMessages(locale).models_title} | STUDIO CHO` };
 }
 
 export default async function ModelsPage() {
@@ -39,7 +39,7 @@ export default async function ModelsPage() {
         </div>
 
         <header className="l2d-hero">
-          <h1 className="l2d-hero-title">{m.nav_models}</h1>
+          <h1 className="l2d-hero-title">{m.models_title}</h1>
           <p className="l2d-hero-sub">{m.models_subtitle}</p>
         </header>
 
