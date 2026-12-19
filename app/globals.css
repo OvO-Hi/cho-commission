@@ -1533,6 +1533,19 @@ a {
     transform 0.15s ease;
 }
 
+/* 샘플 페이지 하단 포트폴리오 이동 버튼: 샘플 목록과 페이지 끝 사이 여백을 두고 가운데 정렬 */
+.sample-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+  padding-bottom: 24px;
+}
+
+.sample-more-btn {
+  justify-content: center;
+  text-align: center;
+}
+
 .l2d-sample-btn:hover {
   background: var(--yellow-accent);
   box-shadow: 0 0 0 4px rgba(255, 233, 137, 0.35);

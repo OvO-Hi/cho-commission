@@ -59,6 +59,7 @@ export type PageMessages = {
   // 샘플 페이지
   live2d_sample_title: string;
   illust_sample_title: string;
+  sample_more: string;
 
   // 제출 완료 페이지
   submission_complete_title: string;
@@ -143,6 +144,7 @@ export const pageMessages: Record<Language, PageMessages> = {
 
     live2d_sample_title: "Live2D 샘플",
     illust_sample_title: "Illust 샘플",
+    sample_more: "더 많은 샘플로 이동",
 
     submission_complete_title: "제출이 완료되었습니다",
     submission_complete_sub:
@@ -224,6 +226,7 @@ export const pageMessages: Record<Language, PageMessages> = {
 
     live2d_sample_title: "Live2D Samples",
     illust_sample_title: "Illust Samples",
+    sample_more: "See more samples",
 
     submission_complete_title: "Your application has been submitted",
     submission_complete_sub:
@@ -305,6 +308,7 @@ export const pageMessages: Record<Language, PageMessages> = {
 
     live2d_sample_title: "Live2Dサンプル",
     illust_sample_title: "イラストサンプル",
+    sample_more: "もっとサンプルを見る",
 
     submission_complete_title: "申請が完了しました",
     submission_complete_sub:

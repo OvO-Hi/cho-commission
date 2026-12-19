@@ -25,7 +25,7 @@ const MOCK_COLLAB_ARTISTS: MockCollabArtist[] = [
     },
     discount_type: "percent",
     discount_value: { ko: 10, en: 10, jp: 10 },
-    link_url: "https://x.com/thisisnotyadong/status/2128671516032417808",
+    link_url: "https://x.com/lb_folio",
     sort_order: 1,
   },
   {

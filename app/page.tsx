@@ -6,6 +6,7 @@ import LogoWithFallback from "@/components/LogoWithFallback";
 import { SETTING_KEYS } from "@/lib/admin/setting-keys";
 import { fetchListWithFallback } from "@/lib/i18n/fetchWithFallback";
 import { getCurrentLocale } from "@/lib/i18n/locale";
+import { PORTFOLIO_URL } from "@/lib/site-links";
 import { createClient } from "@/lib/supabase/server";
 
 // 어드민 사이트 설정 변경이 즉시 반영되도록 캐싱 비활성화.
@@ -86,7 +87,7 @@ export default async function Home() {
                 <Link href="/models">Model</Link>
                 {/* 외부 포트폴리오 사이트 — 다른 메뉴처럼 언어 무관 영어 고정, 새 탭으로 연다. */}
                 <a
-                  href="https://cho-works.vercel.app"
+                  href={PORTFOLIO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

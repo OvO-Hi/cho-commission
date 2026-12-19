@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import BackToTopButton from "@/components/BackToTopButton";
+import MoreSamplesButton from "@/components/MoreSamplesButton";
 import SamplePageRenderer, {
   type SampleBlockWithImages,
 } from "@/components/SamplePageRenderer";
@@ -67,6 +68,8 @@ export default async function Live2DSamplePage() {
         </header>
 
         <SamplePageRenderer blocks={withImages} />
+
+        <MoreSamplesButton label={pageMessages.sample_more} />
       </div>
     </main>
   );
