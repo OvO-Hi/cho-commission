@@ -125,7 +125,7 @@ export default function ModelInquiry({
                 <X size={18} aria-hidden="true" />
               </button>
               <h2 id={titleId} className="admin-modal-title model-modal-title">
-                {guide.title}
+                {guide.title || labels.button}
               </h2>
               {guide.paragraphs.map((p, i) => (
                 <p key={i} className="model-modal-body">
