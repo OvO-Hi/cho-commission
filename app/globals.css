@@ -6165,6 +6165,16 @@ a {
   background: #fafafa;
 }
 
+/* 비공개: 내용만 살짝 흐리게. 머리줄(토글, 삭제) 은 그대로 또렷하게 둬서 바로 다시 켤 수 있게. */
+.admin-collab-card.is-hidden .admin-collab-grid,
+.admin-collab-card.is-hidden .admin-collab-card-title {
+  opacity: 0.5;
+}
+
+.admin-collab-card.is-hidden .admin-collab-grid:focus-within {
+  opacity: 1;
+}
+
 .admin-collab-card-head {
   display: flex;
   align-items: center;
@@ -6182,14 +6192,6 @@ a {
   white-space: nowrap;
 }
 
-.admin-collab-publish {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
-  color: #666;
-  white-space: nowrap;
-}
 
 .admin-collab-grid {
   display: grid;
@@ -6278,6 +6280,11 @@ a {
 
 .admin-models-row.is-hidden {
   background: #fafafa;
+}
+
+.admin-models-row.is-hidden .admin-models-thumb,
+.admin-models-row.is-hidden .admin-models-info {
+  opacity: 0.5;
 }
 
 .admin-models-thumb {
@@ -6507,4 +6514,58 @@ a {
 .l2d-form-collab-remove:hover {
   background: rgba(0, 0, 0, 0.12);
   color: var(--text-main);
+}
+
+/* 어드민 항목 머리줄: 공개 토글과 삭제 버튼 (협업 작가, 모델). 둘이 붙어 보이지 않게 간격과 구분선. */
+.admin-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.admin-publish-toggle .admin-toggle-label {
+  min-width: 3.2em;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+.admin-item-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+  padding: 0;
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  background: #fff;
+  color: #999;
+  cursor: var(--cursor-pointer, pointer);
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-item-delete:hover,
+.admin-item-delete:focus-visible {
+  color: #dc2626;
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+
+.admin-item-delete:disabled {
+  cursor: var(--cursor-not-allowed, not-allowed);
+  opacity: 0.5;
+}
+
+/* 모델 목록 한 줄: 수정 버튼과 삭제 버튼 사이도 띄운다 */
+.admin-models-controls .admin-item-delete {
+  margin-left: 8px;
+}
+
+.admin-model-dirty {
+  margin-right: auto;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #c89a1f;
 }

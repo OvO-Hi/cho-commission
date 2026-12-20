@@ -22,6 +22,9 @@ import { CSS } from "@dnd-kit/utilities";
 
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSaveBar from "@/components/admin/AdminSaveBar";
+import ConfirmDeleteDialog from "@/components/admin/ConfirmDeleteDialog";
+import DeleteIconButton from "@/components/admin/DeleteIconButton";
+import PublishToggle from "@/components/admin/PublishToggle";
 import { useDirtyGuard } from "@/lib/admin/useDirtyGuard";
 import { useSaveIndicator } from "@/lib/admin/useSaveIndicator";
 import { translateText } from "@/lib/i18n/translate-client";
@@ -125,6 +128,9 @@ export default function CollabManager({
     () => new Map(initialArtists.map((a) => [a.key, snapshotOf(a)])),
   );
   const [busy, setBusy] = useState(false);
+  // 삭제 확인 중인 작가 (배너 관리와 같은 확인 모달).
+  const [pendingDelete, setPendingDelete] = useState<Artist | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   // 서버가 refresh 로 새 props 를 주면 다시 동기화.
   useEffect(() => {
@@ -328,27 +334,28 @@ export default function CollabManager({
     notifier.notifySaved();
   }
 
-  async function deleteArtist(a: Artist) {
-    const name = a.text[locale].title || a.text.ko.title || "이름 없는 작가";
-    if (
-      !window.confirm(
-        `"${name}" 작가를 삭제할까요?\n\nKO/EN/JP 세 언어 내용이 모두 삭제되고 되돌릴 수 없어요.`,
-      )
-    ) {
-      return;
-    }
+  function artistName(a: Artist): string {
+    return a.text[locale].title || a.text.ko.title || "이름 없는 작가";
+  }
+
+  async function confirmDeleteArtist() {
+    const a = pendingDelete;
+    if (!a || deleting) return;
+    setDeleting(true);
     notifier.notifySaving();
     const supabase = createClient();
     const { error } = await supabase
       .from("collab_artists")
       .delete()
       .eq("translation_key", a.key);
+    setDeleting(false);
     if (error) {
       console.error("[admin/collab] delete failed:", error.message);
       notifier.notifyError();
       alert("삭제에 실패했어요.");
       return;
     }
+    setPendingDelete(null);
     setArtists((prev) => prev.filter((x) => x.key !== a.key));
     notifier.notifySaved();
     router.refresh();
@@ -438,7 +445,7 @@ export default function CollabManager({
                   dirty={dirtyKeys.includes(a.key)}
                   onPatch={(fn) => patchArtist(a.key, fn)}
                   onTogglePublished={(next) => togglePublished(a, next)}
-                  onDelete={() => deleteArtist(a)}
+                  onDelete={() => setPendingDelete(a)}
                 />
               ))}
             </div>
@@ -454,6 +461,15 @@ export default function CollabManager({
           + 협업 작가 추가
         </button>
       </div>
+      {pendingDelete && (
+        <ConfirmDeleteDialog
+          title={`"${artistName(pendingDelete)}" 작가를 삭제할까요?`}
+          message="KO/EN/JP 세 언어 내용이 모두 삭제되고 되돌릴 수 없어요. Live2D 페이지의 협업 작가 코너에서도 사라져요."
+          busy={deleting}
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={confirmDeleteArtist}
+        />
+      )}
       <AdminSaveBar
         dirtyCount={dirtyKeys.length}
         busy={busy}
@@ -525,22 +541,17 @@ function ArtistCard({
         <strong className="admin-collab-card-title">
           {t.title || "이름 없는 작가"}
         </strong>
-        <label className="admin-collab-publish">
-          <input
-            type="checkbox"
+        <div className="admin-item-actions">
+          <PublishToggle
             checked={artist.is_published}
-            onChange={(e) => onTogglePublished(e.target.checked)}
+            onChange={onTogglePublished}
+            name={t.title || "이름 없는 작가"}
           />
-          <span>{artist.is_published ? "공개" : "비공개"}</span>
-        </label>
-        <button
-          type="button"
-          className="admin-block-delete"
-          onClick={onDelete}
-          aria-label="작가 삭제"
-        >
-          ✕
-        </button>
+          <DeleteIconButton
+            label={`${t.title || "이름 없는 작가"} 삭제`}
+            onClick={onDelete}
+          />
+        </div>
       </div>
 
       <div className="admin-collab-grid">

@@ -21,6 +21,9 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import ConfirmDeleteDialog from "@/components/admin/ConfirmDeleteDialog";
+import DeleteIconButton from "@/components/admin/DeleteIconButton";
+import PublishToggle from "@/components/admin/PublishToggle";
 import { useSaveIndicator } from "@/lib/admin/useSaveIndicator";
 import { formatPrice } from "@/lib/i18n/formatPrice";
 import { deleteImage, extractStoragePath } from "@/lib/storage/upload";
@@ -48,6 +51,9 @@ export default function SaleModelsManager({
   const [models, setModels] = useState<ModelGroup[]>(initialGroups);
   // null: 목록, "new": 새 모델, 그 외: 편집 중인 translation_key
   const [editing, setEditing] = useState<string | null>(null);
+  // 삭제 확인 중인 모델 (배너 관리와 같은 확인 모달).
+  const [pendingDelete, setPendingDelete] = useState<ModelGroup | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => setModels(initialGroups), [initialGroups]);
 
@@ -81,15 +87,14 @@ export default function SaleModelsManager({
     notifier.notifySaved();
   }
 
-  async function deleteModel(m: ModelGroup) {
-    const name = m.text[locale].name || m.text.ko.name || "이름 없는 모델";
-    if (
-      !window.confirm(
-        `"${name}" 모델을 삭제할까요?\n\nKO/EN/JP 세 언어 내용과 업로드한 이미지가 모두 삭제되고 되돌릴 수 없어요.`,
-      )
-    ) {
-      return;
-    }
+  function modelName(m: ModelGroup): string {
+    return m.text[locale].name || m.text.ko.name || "이름 없는 모델";
+  }
+
+  async function confirmDeleteModel() {
+    const m = pendingDelete;
+    if (!m || deleting) return;
+    setDeleting(true);
     notifier.notifySaving();
     const supabase = createClient();
     const { error } = await supabase
@@ -98,6 +103,7 @@ export default function SaleModelsManager({
       .eq("translation_key", m.key);
     if (error) {
       console.error("[admin/sale-models] delete failed:", error.message);
+      setDeleting(false);
       notifier.notifyError();
       alert("삭제에 실패했어요.");
       return;
@@ -112,6 +118,8 @@ export default function SaleModelsManager({
         return path ? deleteImage("sale-models", path) : Promise.resolve(true);
       }),
     );
+    setDeleting(false);
+    setPendingDelete(null);
     setModels((prev) => prev.filter((x) => x.key !== m.key));
     notifier.notifySaved();
     router.refresh();
@@ -206,12 +214,22 @@ export default function SaleModelsManager({
                   updateShared(m, { is_published }, { is_published: m.is_published })
                 }
                 onEdit={() => setEditing(m.key)}
-                onDelete={() => deleteModel(m)}
+                onDelete={() => setPendingDelete(m)}
               />
             ))}
           </ul>
         </SortableContext>
       </DndContext>
+
+      {pendingDelete && (
+        <ConfirmDeleteDialog
+          title={`"${modelName(pendingDelete)}" 모델을 삭제할까요?`}
+          message="KO/EN/JP 세 언어 내용과 업로드한 이미지가 모두 삭제되고 되돌릴 수 없어요. 판매 상태만 바꾸려면 판매완료나 비공개를 써 주세요."
+          busy={deleting}
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={confirmDeleteModel}
+        />
+      )}
     </div>
   );
 }
@@ -282,25 +300,15 @@ function ModelRow({
           <option value="on_sale">판매중</option>
           <option value="sold_out">판매완료</option>
         </select>
-        <label className="admin-collab-publish">
-          <input
-            type="checkbox"
-            checked={model.is_published}
-            onChange={(e) => onPublished(e.target.checked)}
-          />
-          <span>{model.is_published ? "공개" : "비공개"}</span>
-        </label>
+        <PublishToggle
+          checked={model.is_published}
+          onChange={onPublished}
+          name={name}
+        />
         <button type="button" className="admin-action-btn" onClick={onEdit}>
           수정
         </button>
-        <button
-          type="button"
-          className="admin-block-delete"
-          onClick={onDelete}
-          aria-label={`${name} 삭제`}
-        >
-          ✕
-        </button>
+        <DeleteIconButton label={`${name} 삭제`} onClick={onDelete} />
       </div>
     </li>
   );

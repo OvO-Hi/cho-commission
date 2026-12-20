@@ -5,6 +5,7 @@ import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useDirtyGuard } from "@/lib/admin/useDirtyGuard";
 import { useSaveIndicator } from "@/lib/admin/useSaveIndicator";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import PublishToggle from "@/components/admin/PublishToggle";
 import { translateText } from "@/lib/i18n/translate-client";
 import {
   deleteImage,
@@ -440,19 +441,14 @@ export default function ModelEditor({
               <option value="sold_out">판매완료</option>
             </select>
           </Field>
-          <div className="admin-settings-field admin-settings-toggle-field">
-            <label htmlFor={`${idp}-pub`} className="admin-settings-toggle-label">
-              <input
-                id={`${idp}-pub`}
-                type="checkbox"
-                className="admin-settings-toggle-input"
-                checked={draft.is_published}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, is_published: e.target.checked }))
-                }
-              />
-              <span>모델 판매 페이지에 공개</span>
-            </label>
+          <div className="admin-settings-field">
+            <span className="admin-settings-label">모델 판매 페이지 공개</span>
+            <PublishToggle
+              checked={draft.is_published}
+              onChange={(next) => setDraft((d) => ({ ...d, is_published: next }))}
+              disabled={busy}
+              name={t.name || "이 모델"}
+            />
           </div>
         </div>
 
@@ -616,6 +612,12 @@ export default function ModelEditor({
       </div>
 
       <div className="admin-settings-footer">
+        {/* 이 화면은 공개 여부를 포함해 모든 항목을 아래 버튼으로 한 번에 저장한다. */}
+        {dirty && !busy && (
+          <span className="admin-model-dirty" role="status">
+            ● 저장되지 않은 변경사항
+          </span>
+        )}
         <button
           type="button"
           className="admin-action-btn"
