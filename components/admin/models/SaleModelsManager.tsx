@@ -31,6 +31,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Language, SaleModelRow, SaleModelStatus } from "@/types/database";
 
 import ModelEditor from "./ModelEditor";
+import type { ModelPreviewContext } from "./ModelPreview";
 import { groupModels, type ModelGroup } from "./model-groups";
 
 // 모델 판매 관리 > 모델: 목록(썸네일, 이름, 가격, 상태, 공개) + 등록/수정 편집 화면.
@@ -40,10 +41,12 @@ export default function SaleModelsManager({
   initialRows,
   locale,
   aiTranslationEnabled,
+  previewContexts,
 }: {
   initialRows: SaleModelRow[];
   locale: Language;
   aiTranslationEnabled: boolean;
+  previewContexts: Record<Language, ModelPreviewContext>;
 }) {
   const router = useRouter();
   const { saveState, notifier } = useSaveIndicator();
@@ -157,6 +160,7 @@ export default function SaleModelsManager({
         model={target}
         locale={locale}
         aiTranslationEnabled={aiTranslationEnabled}
+        previewContexts={previewContexts}
         nextOrder={
           models.length === 0 ? 0 : Math.max(...models.map((m) => m.order_num)) + 1
         }

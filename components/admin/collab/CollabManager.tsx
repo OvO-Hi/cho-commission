@@ -21,7 +21,8 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import AdminSaveBar from "@/components/admin/AdminSaveBar";
+import AdminActionBar from "@/components/admin/AdminActionBar";
+import PriceInput from "@/components/admin/models/PriceInput";
 import ConfirmDeleteDialog from "@/components/admin/ConfirmDeleteDialog";
 import DeleteIconButton from "@/components/admin/DeleteIconButton";
 import PublishToggle from "@/components/admin/PublishToggle";
@@ -407,60 +408,68 @@ export default function CollabManager({
     else notifier.notifySaved();
   }
 
+  const status = busy
+    ? "저장 중..."
+    : saveState === "error"
+      ? "저장하지 못했어요"
+      : dirtyKeys.length > 0
+        ? `● 저장되지 않은 변경사항 ${dirtyKeys.length}개`
+        : saveState === "saving"
+          ? "저장 중..."
+          : "모든 변경사항이 저장됐어요";
+
   return (
-    <>
-      <div className="admin-main-card">
+    <div className="admin-collab-page">
+      <div className="admin-main-card admin-edit-head">
         <AdminPageHeader
           title="협업 작가 관리"
-          sub="Live2D 페이지의 협업 작가 코너와 할인을 관리할 수 있어요. 이름, 분류, 소개는 언어 탭별로 입력해요."
+          sub="Live2D 페이지 협업 작가 코너와 할인. 이름, 분류, 소개는 언어 탭별로 입력해요."
           locale={locale}
-          saveState={saveState}
         />
-
         <p className="admin-collab-note">
-          할인은 &quot;일러스트 + 리깅&quot; 가격에만 적용돼요. 여러 작가를 함께 고르면
-          % 할인을 먼저 모두 적용한 뒤 금액 할인을 빼요.
+          할인은 &quot;일러스트 + 리깅&quot; 가격에만 적용돼요. 공개 토글과 순서는 바로 저장돼요.
         </p>
-
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={artists.map((a) => a.key)}
-            strategy={verticalListSortingStrategy}
-          >
-            <div className="admin-collab-list">
-              {artists.length === 0 && (
-                <p className="admin-pricing-empty">
-                  등록된 협업 작가가 없어요. 아래 버튼으로 추가해 주세요.
-                </p>
-              )}
-              {artists.map((a) => (
-                <ArtistCard
-                  key={a.key}
-                  artist={a}
-                  locale={locale}
-                  dirty={dirtyKeys.includes(a.key)}
-                  onPatch={(fn) => patchArtist(a.key, fn)}
-                  onTogglePublished={(next) => togglePublished(a, next)}
-                  onDelete={() => setPendingDelete(a)}
-                />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-
-        <button
-          type="button"
-          className="admin-pricing-add-btn"
-          onClick={addArtist}
-          disabled={busy}
-        >
-          + 협업 작가 추가
-        </button>
       </div>
+
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={artists.map((a) => a.key)}
+          strategy={verticalListSortingStrategy}
+        >
+          <div className="admin-collab-list">
+            {artists.length === 0 && (
+              <p className="admin-edit-card admin-pricing-empty">
+                등록된 협업 작가가 없어요. 아래 버튼으로 추가해 주세요.
+              </p>
+            )}
+            {artists.map((a) => (
+              <ArtistCard
+                key={a.key}
+                artist={a}
+                locale={locale}
+                dirty={dirtyKeys.includes(a.key)}
+                onPatch={(fn) => patchArtist(a.key, fn)}
+                onTogglePublished={(next) => togglePublished(a, next)}
+                onDelete={() => setPendingDelete(a)}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+
+      <button
+        type="button"
+        className="admin-pricing-add-btn"
+        onClick={addArtist}
+        disabled={busy}
+      >
+        + 협업 작가 추가
+      </button>
+
       {pendingDelete && (
         <ConfirmDeleteDialog
           title={`"${artistName(pendingDelete)}" 작가를 삭제할까요?`}
@@ -470,12 +479,23 @@ export default function CollabManager({
           onConfirm={confirmDeleteArtist}
         />
       )}
-      <AdminSaveBar
-        dirtyCount={dirtyKeys.length}
-        busy={busy}
-        onSave={() => handleSaveAll().catch(() => {})}
-      />
-    </>
+      <AdminActionBar
+        status={
+          <span className={dirtyKeys.length > 0 && !busy ? "admin-action-bar-dirty" : undefined}>
+            {status}
+          </span>
+        }
+      >
+        <button
+          type="button"
+          className="admin-action-btn admin-action-btn-primary"
+          onClick={() => handleSaveAll().catch(() => {})}
+          disabled={busy || dirtyKeys.length === 0}
+        >
+          {busy ? "저장 중..." : "저장"}
+        </button>
+      </AdminActionBar>
+    </div>
   );
 }
 
@@ -526,7 +546,7 @@ function ArtistCard({
     <article
       ref={setNodeRef}
       style={style}
-      className={`admin-collab-card${dirty ? " is-dirty" : ""}${artist.is_published ? "" : " is-hidden"}`}
+      className={`admin-edit-card admin-collab-card${dirty ? " is-dirty" : ""}${artist.is_published ? "" : " is-hidden"}`}
     >
       <div className="admin-collab-card-head">
         <button
@@ -647,21 +667,18 @@ function ArtistCard({
             ) : (
               <div className="admin-collab-amounts">
                 {LANGS.map((lang) => (
-                  <label key={lang} className="admin-collab-amount">
+                  <div key={lang} className="admin-collab-amount">
                     <span className="admin-collab-amount-lang">
                       {LANG_LABEL[lang]}
                     </span>
-                    <span aria-hidden="true">{CURRENCY[lang]}</span>
-                    <input
-                      type="number"
-                      className="admin-form-input"
-                      min={0}
-                      step={lang === "en" ? 1 : 1000}
+                    <PriceInput
+                      id={`${idp}-amount-${lang}`}
+                      symbol={CURRENCY[lang]}
                       value={artist.values[lang]}
-                      aria-label={`${LANG_LABEL[lang]} 할인 금액`}
-                      onChange={(e) => setValue(lang, e.target.value)}
+                      label={`${LANG_LABEL[lang]} 할인 금액`}
+                      onChange={(v) => setValue(lang, v === null ? "" : String(v))}
                     />
-                  </label>
+                  </div>
                 ))}
               </div>
             )}

@@ -6162,7 +6162,6 @@ a {
   white-space: nowrap;
 }
 
-
 .admin-collab-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6277,11 +6276,6 @@ a {
   object-fit: cover;
 }
 
-.admin-models-thumb-lg {
-  width: 120px;
-  height: 120px;
-}
-
 .admin-models-info {
   flex: 1;
   min-width: 0;
@@ -6344,86 +6338,6 @@ a {
 
 .admin-model-slug {
   margin: -8px 0 12px;
-}
-
-.admin-model-prices {
-  border: none;
-  padding: 0;
-  margin: 0;
-}
-
-.admin-model-row2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px 24px;
-}
-
-.admin-model-thumb-edit {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.admin-model-thumb-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.admin-model-images {
-  list-style: none;
-  margin: 0 0 10px;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 10px;
-}
-
-.admin-model-image {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 6px;
-  border: 1px solid #ececec;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.admin-model-image img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 6px;
-  background: #f3f3f3;
-}
-
-.admin-model-image-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  font-size: 0.8rem;
-  color: #888;
-}
-
-.admin-model-image-actions button {
-  min-width: 30px;
-  height: 30px;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  background: #fff;
-  font-family: inherit;
-  color: var(--text-main);
-}
-
-.admin-model-image-actions button:disabled {
-  opacity: 0.4;
-}
-
-.admin-model-image-actions .admin-model-image-remove {
-  color: #d9534f;
 }
 
 @media (max-width: 720px) {
@@ -6533,9 +6447,654 @@ a {
   margin-left: 8px;
 }
 
-.admin-model-dirty {
-  margin-right: auto;
-  font-size: 0.85rem;
+
+/* ─── 어드민: 모델 등록/수정 화면 (구역 카드 + 하단 작업 바) ─── */
+.admin-model-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 920px;
+}
+
+.admin-edit-head {
+  min-height: 0;
+  padding-bottom: 20px;
+}
+
+.admin-edit-head .admin-notices-toolbar {
+  margin-bottom: 0;
+}
+
+.admin-edit-head .admin-model-slug {
+  margin: 6px 0 0;
+}
+
+.admin-edit-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: 0 4px 16px rgba(58, 58, 58, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.admin-edit-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.admin-edit-card-title label {
+  cursor: inherit;
+}
+
+.admin-edit-card .admin-settings-hint {
+  margin: -6px 0 0;
+}
+
+.admin-edit-card .admin-settings-field {
+  margin: 0;
+}
+
+.admin-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+}
+
+.admin-edit-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.admin-required,
+.admin-optional {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.admin-required {
+  background: #fff1f4;
+  color: #e0587e;
+}
+
+.admin-optional {
+  background: #f3f3f3;
+  color: #999;
+}
+
+.admin-form-input.is-invalid,
+.admin-price-input.is-invalid .admin-form-input {
+  border-color: #e0587e;
+  box-shadow: 0 0 0 3px rgba(224, 88, 126, 0.12);
+}
+
+.admin-field-error,
+.admin-field-warn {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+}
+
+.admin-field-error {
+  color: #d23f68;
+}
+
+.admin-field-warn {
+  color: #b98a12;
+}
+
+/* 붙은 선택 버튼 (판매중 / 판매완료, 미리보기 언어와 폭) */
+.admin-segment {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f2f2f2;
+  gap: 2px;
+}
+
+.admin-segment-btn {
+  padding: 7px 16px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.86rem;
+  color: #777;
+  cursor: var(--cursor-pointer, pointer);
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-segment-btn:hover {
+  color: var(--text-main);
+}
+
+.admin-segment-btn.is-active {
+  background: #fff;
+  color: var(--text-main);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.admin-segment-btn:disabled {
+  cursor: var(--cursor-not-allowed, not-allowed);
+  opacity: 0.6;
+}
+
+/* 가격: 통화 기호가 붙은 칸 3개 한 줄 */
+.admin-price-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-price-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-price-input {
+  position: relative;
+  display: block;
+}
+
+.admin-price-symbol {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  color: #999;
+  pointer-events: none;
+}
+
+.admin-price-input .admin-form-input {
+  width: 100%;
+  padding-left: 30px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 항목 목록 편집기 (포함 파일, 포함 요소) */
+.admin-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-lines-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-lines-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+}
+
+.admin-lines-row .admin-form-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-lines-row .admin-item-delete {
+  flex-shrink: 0;
+}
+
+/* 이미지 타일 (썸네일, 상세 이미지) + 끌어다 놓기 */
+.admin-model-images-field {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-image-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+  padding: 10px;
+  border: 1.5px dashed transparent;
+  border-radius: 14px;
+  margin: -10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.admin-image-tiles-single {
+  grid-template-columns: 160px;
+}
+
+.admin-image-tiles.is-dragover {
+  border-color: var(--mint-point);
+  background: rgba(158, 225, 122, 0.08);
+}
+
+.admin-image-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f3f3f3;
+  border: 1px solid #ececec;
+  touch-action: none;
+}
+
+.admin-image-tile > img,
+.admin-image-tile-drag img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-image-tile-drag {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: grab;
+}
+
+.admin-image-tile-drag:active {
+  cursor: grabbing;
+}
+
+.admin-image-tile-drag:focus-visible {
+  outline: 2px solid var(--mint-point);
+  outline-offset: -2px;
+}
+
+.admin-image-tile-index,
+.admin-image-tile-new {
+  position: absolute;
+  top: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.admin-image-tile-index {
+  left: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+
+.admin-image-tile-new {
+  right: 6px;
+  background: var(--mint-point);
+  color: #fff;
+}
+
+.admin-image-tile-actions {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  gap: 6px;
+}
+
+.admin-image-tile-actions .admin-item-delete {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.admin-image-tile-btn {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  font-family: inherit;
+  font-size: 0.78rem;
+  color: var(--text-main);
+  cursor: var(--cursor-pointer, pointer);
+}
+
+.admin-image-add {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1.5px dashed #c8c8c8;
+  border-radius: 12px;
+  background: #fafafa;
+  font-family: inherit;
+  font-size: 0.84rem;
+  color: #666;
+  cursor: var(--cursor-pointer, pointer);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.admin-image-add:hover {
+  border-color: var(--mint-point);
+  color: var(--text-main);
+  background: #fff;
+}
+
+.admin-image-add-sub {
+  font-size: 0.72rem;
+  color: #aaa;
+}
+
+.admin-yt-check {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: #777;
+}
+
+.admin-yt-check img {
+  width: 120px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #000;
+}
+
+/* 하단 고정 작업 바 (항상 보임) */
+.admin-action-bar-status {
+  font-size: 0.86rem;
+  color: #888;
+  min-width: 0;
+}
+
+.admin-action-bar-dirty {
   font-weight: 500;
   color: #c89a1f;
+}
+
+.admin-action-bar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ─── 어드민: 모델 미리보기 (전체 화면) ─── */
+.admin-model-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  background: #eef0ec;
+}
+
+.admin-model-preview-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 20px;
+  background: #fff8e1;
+  border-bottom: 1px solid #f0e2b0;
+}
+
+.admin-model-preview-notice {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #8a6a00;
+}
+
+.admin-model-preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-model-preview-controls .admin-segment {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.admin-model-preview-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 20px;
+  padding: 20px;
+  align-items: start;
+}
+
+.admin-model-preview-main {
+  min-width: 0;
+}
+
+.admin-model-preview-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-model-preview-side-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.admin-model-preview-side .admin-settings-hint {
+  margin: 0;
+}
+
+.admin-model-preview-card-bg {
+  min-height: 0;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+/* 미리보기 틀: 공개 컴포넌트를 iframe 문서에 그려 viewport = 프레임 폭 (components/admin/preview/PreviewFrames) */
+.admin-preview-frame {
+  position: relative;
+  /* 화면이 1280px 보다 넓으면 늘리지 않고 문서 폭 그대로 가운데 */
+  max-width: 1280px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #e2e2e2;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(58, 58, 58, 0.06);
+  background: #fff;
+}
+
+.admin-preview-canvas {
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+
+.admin-preview-iframe {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  border: 0;
+  background: #f0f7ff;
+}
+
+.admin-preview-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 34px;
+  background: #f0f7ff;
+  scrollbar-width: none;
+}
+
+.admin-preview-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-preview-scroll:focus-visible {
+  outline: 2px solid var(--mint-point);
+  outline-offset: -2px;
+}
+
+.admin-preview-phone-wrap {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.admin-preview-phone {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 10px solid #2b2b2b;
+  border-radius: 44px;
+  background: #2b2b2b;
+  box-shadow: 0 10px 30px rgba(58, 58, 58, 0.14);
+  transform-origin: 50% 0;
+}
+
+@media (max-width: 720px) {
+  .admin-edit-card {
+    padding: 18px 16px;
+  }
+
+  .admin-edit-two,
+  .admin-price-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-image-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+
+  .admin-image-tiles-single {
+    grid-template-columns: 140px;
+  }
+
+  .admin-action-bar .admin-save-bar-inner {
+    flex-wrap: wrap;
+  }
+
+  .admin-action-bar-buttons {
+    width: 100%;
+  }
+
+  .admin-action-bar-buttons .admin-action-btn {
+    flex: 1;
+    padding: 10px 8px;
+  }
+
+  .admin-model-preview-bar {
+    padding: 10px 12px;
+  }
+
+  .admin-model-preview-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .admin-model-preview-side {
+    position: static;
+  }
+
+  .admin-model-preview-card-bg {
+    max-width: 220px;
+  }
+}
+
+@media (max-width: 720px) {
+  /* 두 줄로 접힌 하단 작업 바에 마지막 카드가 가리지 않게 */
+  .admin-model-editor,
+  .admin-collab-page {
+    padding-bottom: 56px;
+  }
+}
+
+/* 협업 작가 관리: 모델 편집과 같은 구역 카드 + 하단 작업 바 */
+.admin-collab-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 920px;
+}
+
+.admin-collab-page .admin-collab-note {
+  margin: 0;
+}
+
+.admin-collab-page .admin-collab-list {
+  margin-bottom: 0;
+  gap: 16px;
+}
+
+.admin-collab-card.admin-edit-card {
+  gap: 0;
+  border: 1px solid transparent;
+}
+
+.admin-collab-card.admin-edit-card.is-dirty {
+  border-color: var(--mint-point);
+}
+
+.admin-collab-page .admin-collab-discount {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.admin-collab-amount .admin-price-input {
+  width: 150px;
+}
+
+.admin-collab-page > .admin-pricing-add-btn {
+  align-self: flex-start;
+}
+
+@media (max-width: 720px) {
+  .admin-collab-amounts {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-collab-amount .admin-price-input {
+    flex: 1;
+    width: auto;
+  }
+}
+
+/* fieldset 의 legend 는 테두리 위에 걸쳐 그려져 구분선이 글자를 지나가므로, 흐름 안으로 내린다 */
+.admin-collab-page .admin-collab-discount > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.admin-collab-page .admin-collab-discount > legend + * {
+  clear: both;
 }
