@@ -52,16 +52,16 @@ export default function CollabSelectionProvider({
     writeCollabSelection(next);
   }, []);
 
-  const toggle = useCallback(
-    (id: string) => {
-      update(
-        selectedIds.includes(id)
-          ? selectedIds.filter((v) => v !== id)
-          : [...selectedIds, id],
-      );
-    },
-    [selectedIds, update],
-  );
+  // 이전 상태 기준으로 계산해 빠르게 연달아 눌러도 선택이 덮이지 않게 한다.
+  const toggle = useCallback((id: string) => {
+    setSelectedIds((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((v) => v !== id)
+        : [...prev, id];
+      writeCollabSelection(next);
+      return next;
+    });
+  }, []);
 
   const clear = useCallback(() => update([]), [update]);
 

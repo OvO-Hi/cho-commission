@@ -9,6 +9,10 @@ import {
   LIVE2D_IMAGES_KEY,
   LIVE2D_SUBMISSION_KEY,
 } from "@/components/Live2DCommissionForm";
+import {
+  formatCollabSnapshotList,
+  parseCollabSnapshot,
+} from "@/lib/collab/snapshot";
 import { getFormMessages } from "@/lib/i18n/form-messages";
 import { readLocaleCookie } from "@/lib/i18n/locale-client";
 import {
@@ -28,6 +32,8 @@ type Submitted = {
   character_description: string;
   additional_notes: string | null;
   is_read: boolean;
+  // 협업 할인 선택 내역. 이 필드가 생기기 전에 저장된 값에는 없다.
+  collab_artists?: unknown;
   submitted_at: string;
 };
 
@@ -73,6 +79,7 @@ export default function Live2DCompletePage() {
 
   const formMsg = getFormMessages(locale);
   const pageMsg = getPageMessages(locale);
+  const collab = parseCollabSnapshot(data.collab_artists);
 
   // Live2D 폼에서 들어올 수 있는 application_type 은 illust / both 둘뿐.
   // (ApplicationType union 의 다른 값은 Illust 폼 전용이라 여기 도달 X.)
@@ -134,6 +141,12 @@ export default function Live2DCompletePage() {
               label={formMsg.request_type}
               value={applicationLabel[data.application_type] ?? "—"}
             />
+            {collab.length > 0 && (
+              <SummaryRow
+                label={formMsg.collab_label}
+                value={formatCollabSnapshotList(collab, locale)}
+              />
+            )}
             <SummaryRow
               label={formMsg.request_character}
               value={data.character_description}

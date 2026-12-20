@@ -103,9 +103,22 @@ export type Commission = {
   deadline: string | null;
   // 첨부 이미지 공개 URL 배열. Supabase Storage 'commission-images' 버킷에 업로드된 파일들.
   image_urls: string[] | null;
+  // Live2D 신청 때 고른 협업 작가 스냅샷 (마이그레이션 010 의 nullable jsonb). 선택이 없거나
+  // 이전 신청, 일러스트 신청이면 null. 이 컬럼을 select 하지 않는 기존 코드와 일러스트 폼 insert 가
+  // 그대로 통과하도록 optional.
+  collab_artists?: CommissionCollabSnapshot[] | null;
   created_at: string;
   updated_at: string;
 }
+
+// 신청 시점의 협업 작가 정보. 작가가 나중에 수정, 삭제돼도 신청 내역은 그대로 남도록 값을 복사해 둔다.
+// discount_value 는 language 통화 기준 (fixed 일 때 KO 원, EN 달러, JP 엔).
+export type CommissionCollabSnapshot = {
+  title: string;
+  discount_type: CollabDiscountType;
+  discount_value: number;
+  language: Language;
+};
 
 export type Banner = {
   id: string;

@@ -292,7 +292,7 @@ export default async function Live2DPage() {
           </ScrollReveal>
         )}
 
-        {/* 협업 작가 + 가격 안내는 같은 선택 상태를 공유한다.
+        {/* 협업 작가 + 가격 안내 + 신청서는 같은 선택 상태를 공유한다 (신청서에 선택 내역 기록).
             협업 작가 섹션을 가격표 바로 위에 둔 이유: 작업 타입 안내에서 "일러스트 + 리깅" 을
             읽은 직후라 할인 대상이 자연스럽게 이어지고, 선택 시 아래 가격표 상단에 요약이
             나타나므로 클릭한 카드가 밀려 움직이지 않는다. */}
@@ -385,7 +385,6 @@ export default async function Live2DPage() {
           )}
         </section>
         </ScrollReveal>
-        </CollabSelectionProvider>
 
         {/* 4. 신청서 작성. formStatus 에 따라 폼 또는 안내 메시지를 분기 렌더.
             id="commission-form" 은 CommissionFormCTA 의 IntersectionObserver 타깃. */}
@@ -394,7 +393,10 @@ export default async function Live2DPage() {
             <h2 className="l2d-section-title">{pageMessages.section_form}</h2>
             {formStatus === "open" ? (
               <NoticeAgreementGate locale={locale}>
-                <Live2DCommissionForm locale={locale} />
+                <Live2DCommissionForm
+                  locale={locale}
+                  collabArtists={pricingArtists}
+                />
               </NoticeAgreementGate>
             ) : (
               <div className="l2d-card l2d-form-placeholder">
@@ -403,6 +405,7 @@ export default async function Live2DPage() {
             )}
           </section>
         </ScrollReveal>
+        </CollabSelectionProvider>
       </div>
     </main>
   );

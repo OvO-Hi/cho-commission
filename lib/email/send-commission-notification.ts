@@ -5,6 +5,10 @@ import {
   TYPE_LABELS,
   formatCommissionDate,
 } from "@/components/admin/commissionLabels";
+import {
+  formatCollabSnapshotList,
+  parseCollabSnapshot,
+} from "@/lib/collab/snapshot";
 import type { Commission } from "@/types/database";
 
 // 서버 사이드 전용 이메일 발송 함수.
@@ -53,6 +57,11 @@ function buildHtml(commission: Commission): string {
   const dateStr = formatCommissionDate(commission.created_at);
   const typeLabel = TYPE_LABELS[commission.type];
   const appLabel = APPLICATION_LABELS[commission.application_type] ?? "—";
+  // 협업 할인 선택 내역 (Live2D 신청에서 고른 경우만 한 줄 추가).
+  const collabText = formatCollabSnapshotList(
+    parseCollabSnapshot(commission.collab_artists),
+    "ko",
+  );
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const adminUrl = `${baseUrl}/admin/dashboard/commissions`;
@@ -86,7 +95,8 @@ function buildHtml(commission: Commission): string {
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%; font-size: 14px; line-height: 1.6;">
           <tr><td style="${labelCellStyle}">타입</td><td style="${valueCellStyle}">${escapeHtml(typeLabel)}</td></tr>
           <tr><td style="${labelCellStyle}">신청 타입</td><td style="${valueCellStyle}">${escapeHtml(appLabel)}</td></tr>
-          <tr><td style="${labelCellStyle}">수령 희망 날짜</td><td style="${valueCellStyle}">${escapeHtml(commission.desired_date ?? "—")}</td></tr>
+${collabText ? `          <tr><td style="${labelCellStyle}">협업 할인</td><td style="${valueCellStyle}">${escapeHtml(collabText)}</td></tr>
+` : ""}          <tr><td style="${labelCellStyle}">수령 희망 날짜</td><td style="${valueCellStyle}">${escapeHtml(commission.desired_date ?? "—")}</td></tr>
           <tr><td style="${labelCellStyle}">작업과정 비공개</td><td style="${valueCellStyle}">${commission.process_private ? "비공개" : "상관없음"}</td></tr>
           <tr><td style="${labelCellStyle}">포트폴리오 비공개</td><td style="${valueCellStyle}">${commission.portfolio_private ? "비공개" : "상관없음"}</td></tr>
         </table>

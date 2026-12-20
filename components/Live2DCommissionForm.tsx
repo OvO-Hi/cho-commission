@@ -3,6 +3,12 @@
 import { ChangeEvent, FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { useCollabSelection } from "@/components/collab/CollabSelectionProvider";
+import {
+  formatCollabSnapshotItem,
+  toCollabSnapshot,
+} from "@/lib/collab/snapshot";
+import type { CollabArtist } from "@/lib/collab/types";
 import { createClient } from "@/lib/supabase/client";
 import { getFormMessages } from "@/lib/i18n/form-messages";
 import {
@@ -52,9 +58,20 @@ const MAX_IMAGES = 5;
 export const LIVE2D_SUBMISSION_KEY = "live2d_submission";
 export const LIVE2D_IMAGES_KEY = "live2d_submission_images";
 
-export default function Live2DCommissionForm({ locale }: { locale: Language }) {
+export default function Live2DCommissionForm({
+  locale,
+  collabArtists = [],
+}: {
+  locale: Language;
+  // 할인 계산용 협업 작가 목록 (가격표와 같은 통화의 row). 선택 상태는 페이지의 CollabSelectionProvider.
+  collabArtists?: CollabArtist[];
+}) {
   const router = useRouter();
   const messages = getFormMessages(locale);
+  const collab = useCollabSelection();
+  // 목록 순서대로, 현재 선택된 작가만.
+  const selectedCollab = collabArtists.filter((a) => collab.isSelected(a.id));
+  const collabSnapshot = toCollabSnapshot(selectedCollab);
   const applicationTypeOptions: { value: ApplicationType; label: string }[] = [
     { value: "illust", label: messages.illust_only },
     { value: "both", label: messages.illust_rigging },
@@ -197,6 +214,8 @@ export default function Live2DCommissionForm({ locale }: { locale: Language }) {
       admin_label: null,
       deadline: null,
       image_urls: uploadedUrls.length > 0 ? uploadedUrls : null,
+      // 고른 협업 작가 스냅샷. 선택이 없으면 null (컬럼 기본값과 같음).
+      collab_artists: collabSnapshot.length > 0 ? collabSnapshot : null,
     };
 
     const { error: insertError } = await supabase
@@ -387,6 +406,36 @@ export default function Live2DCommissionForm({ locale }: { locale: Language }) {
           <p className="l2d-form-msg">{errors.application_type}</p>
         )}
       </div>
+
+      {/* 협업 할인: 위 협업 작가 코너에서 고른 작가님. 고른 게 없으면 숨긴다. */}
+      {selectedCollab.length > 0 && (
+        <div className="l2d-form-group">
+          <span className="l2d-form-label">{messages.collab_label}</span>
+          <ul className="l2d-radio-row l2d-form-collab-list">
+            {selectedCollab.map((a, i) => {
+              const text = formatCollabSnapshotItem(collabSnapshot[i], locale);
+              return (
+                <li key={a.id} className="l2d-radio l2d-radio-active l2d-form-collab-item">
+                  <span>{text}</span>
+                  <button
+                    type="button"
+                    className="l2d-form-collab-remove"
+                    onClick={() => collab.toggle(a.id)}
+                    aria-label={`${a.title} ${messages.collab_remove_aria}`}
+                  >
+                    ✕
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="l2d-form-hint">
+            {state.application_type === "illust"
+              ? messages.collab_illust_only_note
+              : messages.collab_hint}
+          </p>
+        </div>
+      )}
 
       {/* 서술형 — 신청 캐릭터 + 이미지 첨부 */}
       <div className="l2d-form-group">

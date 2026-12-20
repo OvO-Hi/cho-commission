@@ -37,6 +37,12 @@ export type FormMessages = {
   submit_error_upload_exception: string;
   submit_error_upload_partial: string;
 
+  // 협업 할인 (Live2D 신청서만)
+  collab_label: string;
+  collab_hint: string;
+  collab_illust_only_note: string;
+  collab_remove_aria: string;
+
   // 공지사항 동의 게이트
   pre_check_title: string;
   pre_check_desc: string;
@@ -101,6 +107,10 @@ export const formMessages: Record<Language, FormMessages> = {
 
     illust_only: "일러스트만",
     illust_rigging: "일러스트 + 리깅",
+    collab_label: "협업 할인",
+    collab_hint: "위 협업 작가 코너에서 선택한 작가님이 신청서에 함께 기록됩니다.",
+    collab_illust_only_note: "협업 할인은 일러스트 + 리깅 신청에만 적용됩니다.",
+    collab_remove_aria: "선택 해제",
 
     broadcast_bust: "방송용 - 흉상",
     broadcast_half: "방송용 - 반신",
@@ -154,6 +164,10 @@ export const formMessages: Record<Language, FormMessages> = {
 
     illust_only: "Illustration only",
     illust_rigging: "Illustration + rigging",
+    collab_label: "Collab discount",
+    collab_hint: "The artists you selected in the collab section above are recorded with your application.",
+    collab_illust_only_note: "The collab discount applies only to illustration + rigging requests.",
+    collab_remove_aria: "Remove",
 
     broadcast_bust: "Broadcasting - Bust",
     broadcast_half: "Broadcasting - Half body",
@@ -207,6 +221,10 @@ export const formMessages: Record<Language, FormMessages> = {
 
     illust_only: "イラストのみ",
     illust_rigging: "イラスト＋リギング",
+    collab_label: "コラボ割引",
+    collab_hint: "上のコラボ作家コーナーで選んだ作家様が申込内容に記録されます。",
+    collab_illust_only_note: "コラボ割引はイラスト＋リギングのお申込みにのみ適用されます。",
+    collab_remove_aria: "選択を解除",
 
     broadcast_bust: "放送用 - バストアップ",
     broadcast_half: "放送用 - 半身",
