@@ -19,7 +19,7 @@ import {
 } from "@/lib/i18n/fetchWithFallback";
 import { formatPrice } from "@/lib/i18n/formatPrice";
 import { getCurrentLocale } from "@/lib/i18n/locale";
-import { getCollabArtists } from "@/lib/mock/collab-artists";
+import { getCollabArtists } from "@/lib/collab/queries";
 import {
   formatSlotCount,
   formatSlotItemAria,

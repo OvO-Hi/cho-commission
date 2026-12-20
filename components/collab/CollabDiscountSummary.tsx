@@ -6,7 +6,7 @@ import {
   formatCollabDiscountText,
   getPageMessages,
 } from "@/lib/i18n/page-messages";
-import type { CollabArtist } from "@/lib/mock/types";
+import type { CollabArtist } from "@/lib/collab/types";
 import type { Language } from "@/types/database";
 
 import { useCollabSelection } from "./CollabSelectionProvider";

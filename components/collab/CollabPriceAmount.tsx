@@ -2,7 +2,7 @@
 
 import { applyCollabDiscounts } from "@/lib/collab/discount";
 import { formatPrice } from "@/lib/i18n/formatPrice";
-import type { CollabArtist } from "@/lib/mock/types";
+import type { CollabArtist } from "@/lib/collab/types";
 import type { Language } from "@/types/database";
 
 import { useCollabSelection } from "./CollabSelectionProvider";

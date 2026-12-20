@@ -11,9 +11,11 @@ import ModelTermsSection from "@/components/models/ModelTermsSection";
 import { formatPrice } from "@/lib/i18n/formatPrice";
 import { getCurrentLocale } from "@/lib/i18n/locale";
 import { getPageMessages } from "@/lib/i18n/page-messages";
-import { getModelPurchaseGuide } from "@/lib/mock/purchase-guide";
-import { getSaleModelBySlug } from "@/lib/mock/sale-models";
-import { getCommonTerms } from "@/lib/notice/common-terms";
+import {
+  getModelPurchaseGuide,
+  getModelTerms,
+  getSaleModelBySlug,
+} from "@/lib/models/queries";
 import { getSiteContact } from "@/lib/site-contact";
 import { splitLines } from "@/lib/utils/split-lines";
 
@@ -34,7 +36,7 @@ export default async function ModelDetailPage({ params }: Props) {
     getSaleModelBySlug(params.slug, locale),
     getSiteContact(locale),
     getModelPurchaseGuide(locale),
-    getCommonTerms(locale),
+    getModelTerms(locale),
   ]);
   if (!model) notFound();
 
@@ -57,7 +59,14 @@ export default async function ModelDetailPage({ params }: Props) {
         <div className="model-detail">
           <ModelGallery
             name={model.name}
-            images={model.images}
+            // 상세 이미지가 없으면 썸네일 한 장이라도 보여준다.
+            images={
+              model.images.length > 0
+                ? model.images
+                : model.thumbnail
+                  ? [model.thumbnail]
+                  : []
+            }
             youtubeUrl={model.youtube_url}
             locale={locale}
           />
@@ -125,7 +134,7 @@ export default async function ModelDetailPage({ params }: Props) {
           </div>
         </div>
 
-        {/* 이용 규약: 모델별 입력이 아니라 기존 공지사항 목록 + 저작권 범위 표를 재사용하는 공통 블록 */}
+        {/* 이용 규약: 모든 모델 공통, 모델 판매 전용 데이터 (커미션 공지와 별개) */}
         <ModelTermsSection data={commonTerms} locale={locale} />
       </div>
     </main>

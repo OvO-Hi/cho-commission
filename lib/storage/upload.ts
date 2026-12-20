@@ -4,7 +4,12 @@ import { createClient } from "@/lib/supabase/client";
 //  - commission-images : 신청 폼 첨부
 //  - banners           : 메인 페이지 배너
 //  - samples           : 샘플 페이지 이미지
-export type StorageBucket = "commission-images" | "banners" | "samples";
+//  - sale-models       : 판매 모델 썸네일, 상세 이미지 (마이그레이션 010)
+export type StorageBucket =
+  | "commission-images"
+  | "banners"
+  | "samples"
+  | "sale-models";
 
 export type UploadResult = {
   url: string;

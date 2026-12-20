@@ -4,12 +4,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
-import type { ModelPurchaseGuide } from "@/lib/mock/purchase-guide";
+import type { ModelPurchaseGuide } from "@/lib/models/types";
 
 import CopyEmailButton from "./CopyEmailButton";
 
 // "구매 문의" 버튼 + 모델 구매 안내 모달.
-// 모달 문구(guide) 는 공통 설정값(lib/mock/purchase-guide.ts, 2단계에서 어드민 관리) 이고,
+// 모달 문구(guide) 는 공통 설정값(settings 의 model_guide_*, 어드민 "모델 판매 관리 > 구매 안내 문구") 이고,
 // 연락처 값(contact) 은 settings 의 sns_x / sns_email.
 // 판매완료면 버튼을 비활성화하고 아래에 안내 문구를 둔다.
 // 모달: Esc / 바깥(overlay) 클릭으로 닫힘, 열리면 닫기 버튼에 포커스, Tab 은 모달 안에서만 순환,

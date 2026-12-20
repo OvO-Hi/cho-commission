@@ -1,5 +1,5 @@
 import { getPageMessages } from "@/lib/i18n/page-messages";
-import type { CommonTermsData } from "@/lib/notice/common-terms";
+import type { ModelTermsData } from "@/lib/models/queries";
 import { sanitizeRich } from "@/lib/utils/sanitize";
 import type {
   CopyrightColumn,
@@ -8,10 +8,13 @@ import type {
   Language,
 } from "@/types/database";
 
+// 표가 실제로 쓰는 행 필드만. copyright_rules 와 model_copyright_rules 둘 다 받는다.
+type TableRule = Pick<CopyrightRule, "id" | "label" | "label_en" | "label_jp">;
+
 // 모델 상세 하단의 "이용 규약" 공통 블록 (전체 폭, 항상 펼침).
-// 기존 /notice 페이지의 "공지사항" 번호 목록과 "저작권 범위" 표를 같은 데이터, 같은 클래스
-// (notice-card / notice-rich / notice-table*) 로 보여준다. 모바일 표 처리(min-width + 가로 스크롤 +
-// 우측 fade)도 notice-table-wrap 의 기존 미디어 쿼리를 그대로 탄다.
+// 데이터는 모델 판매 전용 테이블(model_term_notices, model_copyright_*). 디자인은 /notice 의
+// "공지사항" 번호 목록과 "저작권 범위" 표와 같은 클래스(notice-card / notice-rich / notice-table*) 이고,
+// 모바일 표 처리(min-width + 가로 스크롤 + 우측 fade)도 notice-table-wrap 의 기존 미디어 쿼리를 탄다.
 //
 // 저작권 표 마크업은 app/notice/page.tsx 의 CopyrightTable 과 같다. 그 함수는 notice 페이지 파일
 // 안의 로컬 함수라, 기존 페이지를 수정하지 않기 위해 여기서 같은 마크업을 쓴다.
@@ -20,7 +23,7 @@ export default function ModelTermsSection({
   data,
   locale,
 }: {
-  data: CommonTermsData;
+  data: ModelTermsData;
   locale: Language;
 }) {
   const m = getPageMessages(locale);
@@ -66,7 +69,7 @@ function pickColumnLabel(column: CopyrightColumn, locale: Language): string {
 }
 
 // 행 라벨. copyright_rules.label 이 ko, label_en/jp 가 nullable. (notice 페이지와 동일)
-function pickRuleLabel(rule: CopyrightRule, locale: Language): string {
+function pickRuleLabel(rule: TableRule, locale: Language): string {
   if (locale === "en") return rule.label_en?.trim() || rule.label;
   if (locale === "jp") return rule.label_jp?.trim() || rule.label;
   return rule.label;
@@ -78,7 +81,7 @@ export function CopyrightTable({
   values,
   locale,
 }: {
-  rules: CopyrightRule[];
+  rules: TableRule[];
   columns: CopyrightColumn[];
   values: CopyrightRuleValue[];
   locale: Language;

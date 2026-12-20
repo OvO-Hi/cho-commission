@@ -8,7 +8,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import { formatPrice } from "@/lib/i18n/formatPrice";
 import { getCurrentLocale } from "@/lib/i18n/locale";
 import { getPageMessages } from "@/lib/i18n/page-messages";
-import { getSaleModels } from "@/lib/mock/sale-models";
+import { getSaleModels } from "@/lib/models/queries";
 
 // locale 쿠키를 읽어야 하고 2단계에서 DB 로 바뀌므로 다른 사용자 페이지와 같이 동적 렌더.
 export const dynamic = "force-dynamic";
@@ -57,13 +57,16 @@ export default async function ModelsPage() {
                     className={`model-card${model.status === "sold_out" ? " is-sold-out" : ""}`}
                   >
                     <div className="model-thumb">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={model.thumbnail}
-                        alt=""
-                        loading="lazy"
-                        className="model-thumb-img"
-                      />
+                      {/* 썸네일이 없으면 첫 상세 이미지, 둘 다 없으면 빈 칸(배경만). */}
+                      {(model.thumbnail ?? model.images[0]) && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={model.thumbnail ?? model.images[0]}
+                          alt=""
+                          loading="lazy"
+                          className="model-thumb-img"
+                        />
+                      )}
                       <ModelStatusBadge
                         status={model.status}
                         labels={statusLabels}

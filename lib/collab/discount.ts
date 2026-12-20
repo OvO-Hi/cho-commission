@@ -6,7 +6,7 @@
 //   3. 결과는 0 미만이 되지 않고, 통화 최소 단위(정수)로 반올림한다.
 // 예: 1,000,000 에 10% 와 100,000 동시 적용 → 900,000 - 100,000 = 800,000
 
-import type { DiscountType } from "@/lib/mock/types";
+import type { DiscountType } from "@/lib/collab/types";
 
 export type CollabDiscountInput = {
   discount_type: DiscountType;

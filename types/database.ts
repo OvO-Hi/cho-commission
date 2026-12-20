@@ -238,6 +238,76 @@ export type SampleImage = {
   created_at: string;
 }
 
+// ─── 2026-12 추가 기능 (마이그레이션 010) ───────────────────────────────
+
+// 협업 작가. row-per-language + translation_key. discount_type / link_url / order_num /
+// is_published 는 언어 공통 값이라 어드민이 같은 translation_key 의 row 에 함께 쓴다.
+// discount_value: percent 면 % 수치(세 언어 같은 값), fixed 면 그 row 언어 통화 금액.
+export type CollabDiscountType = "percent" | "fixed";
+
+export type CollabArtistRow = {
+  id: string;
+  translation_key: string;
+  language: Language;
+  category: string;
+  title: string;
+  description: string;
+  discount_type: CollabDiscountType;
+  discount_value: number;
+  link_url: string | null;
+  order_num: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SaleModelStatus = "on_sale" | "sold_out";
+
+// 판매 모델. row-per-language + translation_key. 언어별: name / description /
+// included_files / included_elements / price. 나머지는 언어 공통 (어드민이 함께 씀).
+// included_files, included_elements 는 한 줄에 한 항목인 여러 줄 텍스트.
+export type SaleModelRow = {
+  id: string;
+  translation_key: string;
+  language: Language;
+  slug: string;
+  name: string;
+  description: string;
+  included_files: string;
+  included_elements: string;
+  price: number;
+  status: SaleModelStatus;
+  thumbnail_url: string | null;
+  // 상세 이미지 공개 URL (순서대로). Storage 'sale-models' 버킷.
+  image_urls: string[];
+  youtube_url: string | null;
+  order_num: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+// 모델 이용 규약의 공지 목록. notices(common / notice) 와 같은 모양: 언어당 1행 리치 HTML.
+export type ModelTermNotice = {
+  id: string;
+  content: string;
+  language: Language;
+  translation_key: string;
+  created_at: string;
+  updated_at: string;
+};
+
+// 모델 이용 규약 표. copyright_* 와 같은 컬럼 (deprecated boolean 컬럼은 없음).
+// source_id: 마이그레이션 시드 때 복사해 온 원본 row id. 어드민이 추가한 행/열은 null.
+export type ModelCopyrightRule = Pick<
+  CopyrightRule,
+  "id" | "label" | "label_en" | "label_jp" | "order_num" | "created_at" | "updated_at"
+> & { source_id: string | null };
+
+export type ModelCopyrightColumn = CopyrightColumn & { source_id: string | null };
+
+export type ModelCopyrightRuleValue = CopyrightRuleValue;
+
 // supabase-js Generic 용 Database 타입.
 // Insert / Update 는 자동 생성 컬럼(id, created_at 등)을 선택값으로 둡니다.
 type Timestamps = "id" | "created_at" | "updated_at";
@@ -361,6 +431,46 @@ export type Database = {
         Row: Live2DTypeItem;
         Insert: InsertOf<Live2DTypeItem>;
         Update: UpdateOf<Live2DTypeItem>;
+        Relationships: [];
+      };
+      collab_artists: {
+        Row: CollabArtistRow;
+        Insert: InsertOf<CollabArtistRow>;
+        Update: UpdateOf<CollabArtistRow>;
+        Relationships: [];
+      };
+      sale_models: {
+        Row: SaleModelRow;
+        Insert: InsertOf<SaleModelRow>;
+        Update: UpdateOf<SaleModelRow>;
+        Relationships: [];
+      };
+      model_term_notices: {
+        Row: ModelTermNotice;
+        Insert: InsertOf<ModelTermNotice>;
+        Update: UpdateOf<ModelTermNotice>;
+        Relationships: [];
+      };
+      model_copyright_rules: {
+        Row: ModelCopyrightRule;
+        Insert: Omit<InsertOf<ModelCopyrightRule>, "source_id"> & {
+          source_id?: string | null;
+        };
+        Update: UpdateOf<ModelCopyrightRule>;
+        Relationships: [];
+      };
+      model_copyright_columns: {
+        Row: ModelCopyrightColumn;
+        Insert: Omit<InsertOf<ModelCopyrightColumn>, "source_id"> & {
+          source_id?: string | null;
+        };
+        Update: UpdateOf<ModelCopyrightColumn>;
+        Relationships: [];
+      };
+      model_copyright_rule_values: {
+        Row: ModelCopyrightRuleValue;
+        Insert: CopyrightRuleValueInsert;
+        Update: CopyrightRuleValueUpdate;
         Relationships: [];
       };
     };

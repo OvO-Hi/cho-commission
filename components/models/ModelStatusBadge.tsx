@@ -1,4 +1,4 @@
-import type { SaleModelStatus } from "@/lib/mock/types";
+import type { SaleModelStatus } from "@/lib/models/types";
 
 // 판매 상태 배지. 목록 카드(썸네일 위) 와 상세 정보 영역에서 같이 쓴다.
 export default function ModelStatusBadge({
