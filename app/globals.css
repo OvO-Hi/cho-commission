@@ -5375,7 +5375,6 @@ a {
 
 .collab-check:focus-visible,
 .collab-summary-clear:focus-visible,
-.model-thumb-btn:focus-visible,
 .model-card:focus-visible {
   outline: 2px solid var(--mint-point);
   outline-offset: 2px;
@@ -5676,60 +5675,32 @@ a {
   border: none;
 }
 
-.model-main-image {
-  aspect-ratio: 1 / 1;
+/* 상세 이미지: 원본 비율 그대로 세로 나열 (너비 100%, 높이 자동). 모서리와 간격은 예전 큰 이미지와 같게. */
+.model-gallery-item {
+  margin: 0;
   border-radius: 18px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.72);
   box-shadow: 0 6px 24px rgba(58, 58, 58, 0.06);
+  /* 불러오기 전 자리 칸. 불러오면 aspect-ratio 를 풀어 이미지 높이를 그대로 따른다. */
+  aspect-ratio: 4 / 5;
 }
 
-.model-main-image img {
+.model-gallery-item.is-loaded {
+  aspect-ratio: auto;
+  background: transparent;
+}
+
+.model-gallery-item img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
+  height: auto;
+  opacity: 0;
+  transition: opacity 0.35s ease;
 }
 
-.model-thumbs {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-}
-
-.model-thumb-btn {
-  display: block;
-  width: 76px;
-  height: 76px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
-  cursor: var(--cursor-pointer, pointer);
-  opacity: 0.7;
-  transition:
-    opacity 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.model-thumb-btn:hover {
+.model-gallery-item.is-loaded img {
   opacity: 1;
-}
-
-.model-thumb-btn.is-active {
-  opacity: 1;
-  border-color: var(--mint-point);
-}
-
-.model-thumb-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 
 .model-info {
@@ -5957,11 +5928,6 @@ a {
   .model-info-name {
     font-size: 1.5rem;
   }
-
-  .model-thumb-btn {
-    width: 64px;
-    height: 64px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5969,6 +5935,10 @@ a {
   .model-card:hover {
     transition: none;
     transform: none;
+  }
+
+  .model-gallery-item img {
+    transition: none;
   }
 }
 

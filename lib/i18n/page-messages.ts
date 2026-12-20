@@ -400,12 +400,6 @@ export function formatModelImageAlt(
   return `${name} 이미지 ${n}`;
 }
 
-export function formatModelThumbAria(locale: Language, n: number): string {
-  if (locale === "en") return `Show image ${n}`;
-  if (locale === "jp") return `画像${n}を表示`;
-  return `이미지 ${n} 보기`;
-}
-
 // 요약 줄의 할인 내용. 예) KO "10% + ₩100,000 할인" / EN "10% + $70 off" / JP "10% + ¥10,000 割引"
 export function formatCollabDiscountText(
   locale: Language,
