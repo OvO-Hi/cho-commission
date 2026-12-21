@@ -104,20 +104,20 @@ export default function ModelGuideManager({
     if (failed) {
       console.error("[admin/model-guide] save failed:", failed.error?.message);
       setSaving(false);
-      setError("저장 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
+      setError("저장 중 오류가 발생했습니다. 잠시 후 다시 저장해 보시기 바랍니다.");
       throw new Error(failed.error?.message ?? "save failed");
     }
     setSnapshot(values);
-    showToast("저장되었어요");
+    showToast("저장되었습니다");
 
     if (locale === "ko" && aiTranslationEnabled) {
       const translatable = fields.filter((f) => f.value !== "");
       if (
         translatable.length > 0 &&
         window.confirm(
-          `변경된 문구 ${translatable.length}개의 영어/일본어 번역본도 만드시겠어요?\n\n` +
+          `변경된 문구 ${translatable.length}개의 영어/일본어 번역본도 만드시겠습니까?\n\n` +
             `기존 번역본을 덮어씁니다. AI 번역 비용이 발생합니다.\n\n` +
-            `[확인] 예, 번역할게요\n[취소] 아니오, 한국어만`,
+            `[확인] 예, 번역합니다\n[취소] 아니오, 한국어만`,
         )
       ) {
         let ok = 0;
@@ -156,7 +156,7 @@ export default function ModelGuideManager({
     <form className="admin-main-card" onSubmit={handleSubmit}>
       <AdminPageHeader
         title="구매 안내 문구"
-        sub="모델 상세의 구매 문의 창에 보이는 문구예요. 모든 모델에 공통이고, 언어 탭마다 따로 입력해요. 연락처(X, 메일)는 사이트 설정에서 바꿀 수 있어요."
+        sub="모델 상세의 구매 문의 창에 표시되는 문구입니다. 모든 모델에 공통이고, 언어 탭마다 따로 입력합니다. 연락처(X, 메일)는 사이트 설정에서 바꿀 수 있습니다."
         locale={locale}
       />
 
@@ -193,7 +193,7 @@ export default function ModelGuideManager({
           );
         })}
         <p className="admin-settings-hint">
-          본문이 비어 있으면 그 문단은 보이지 않아요. 소제목 CONTACT 와 연락처 표기는 고정이에요.
+          본문이 비어 있으면 그 문단은 표시되지 않습니다. 소제목 CONTACT 와 연락처 표기는 고정입니다.
         </p>
       </div>
 

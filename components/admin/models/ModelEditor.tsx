@@ -20,6 +20,7 @@ import LineListEditor, { itemsToLines, linesToItems, type LineItem } from "./Lin
 import ModelImagesField, { imageFromUrl, type ImageItem } from "./ModelImagesField";
 import ModelPreview, { type ModelPreviewContext } from "./ModelPreview";
 import PriceInput from "./PriceInput";
+import type { EditableText, PreviewEditApi } from "./preview-edit/types";
 import {
   CURRENCY,
   LANGS,
@@ -39,13 +40,10 @@ import {
 // - 이미지: 고른 파일은 blob: 주소로만 보여주고 저장할 때 sale-models 버킷에 올린다.
 //   DB 저장이 실패하면 이번에 올린 파일을 지우고, 성공한 뒤에만 빠진 이전 파일을 지운다.
 //   그래서 미리보기나 취소로는 버킷에 파일이 남지 않는다.
+// - 미리보기: 글자를 눌러 바로 고칠 수 있다 (preview-edit). 이 화면의 draft 를 그대로 고치므로 상태는 하나다.
+//   미리보기 언어가 이 화면의 언어 탭과 다르면 그 언어의 글을 고치고, 저장할 때 바뀐 언어의 글도 같이 저장한다.
 
-type TextDraft = {
-  name: string;
-  description: string;
-  files: LineItem[];
-  elements: LineItem[];
-};
+type TextDraft = EditableText;
 
 type Draft = {
   text: Record<Language, TextDraft>;
@@ -57,7 +55,7 @@ type Draft = {
   is_published: boolean;
 };
 
-type FieldErrors = { name?: string; priceKo?: string; youtube?: string };
+type FieldErrors = { name?: string; otherName?: string; priceKo?: string; youtube?: string };
 
 // 빈 목록이면 바로 입력할 수 있게 빈 칸 하나.
 function itemsOf(text: string): LineItem[] {
@@ -67,6 +65,15 @@ function itemsOf(text: string): LineItem[] {
 
 function emptyText(): TextDraft {
   return { name: "", description: "", files: itemsOf(""), elements: itemsOf("") };
+}
+
+function isEmptyText(t: TextDraft): boolean {
+  return (
+    !t.name.trim() &&
+    !t.description.trim() &&
+    !itemsToLines(t.files) &&
+    !itemsToLines(t.elements)
+  );
 }
 
 function draftOf(model: ModelGroup | null): Draft {
@@ -198,6 +205,9 @@ export default function ModelEditor({
   const [busyLabel, setBusyLabel] = useState("저장 중...");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [previewOpen, setPreviewOpen] = useState(false);
+  // 미리보기의 "이미지 구역으로 이동": 미리보기를 닫은 뒤 이미지 구역으로 스크롤.
+  const [goToMedia, setGoToMedia] = useState(false);
+  const mediaRef = useRef<HTMLElement>(null);
   // 새 모델은 저장 전에도 업로드 폴더가 필요해 translation_key 를 미리 정해 둔다.
   const keyRef = useRef<string>(model?.key ?? crypto.randomUUID());
   const nameRef = useRef<HTMLInputElement>(null);
@@ -224,12 +234,42 @@ export default function ModelEditor({
   const youtubeTrimmed = draft.youtube_url.trim();
   const youtubeId = youtubeTrimmed ? extractYouTubeVideoId(youtubeTrimmed) : null;
 
-  function setText<K extends keyof TextDraft>(field: K, value: TextDraft[K]) {
+  useEffect(() => {
+    if (!goToMedia || previewOpen) return;
+    setGoToMedia(false);
+    const el = mediaRef.current;
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.focus({ preventScroll: true });
+  }, [goToMedia, previewOpen]);
+
+  // 저장하면 이 언어 row 에 들어갈 글. 새 모델은 따로 입력하지 않은 언어에 이 화면 언어의 글이 같이 들어간다.
+  function textOf(d: Draft, lang: Language): TextDraft {
+    if (isNew && lang !== locale && isEmptyText(d.text[lang])) return d.text[locale];
+    return d.text[lang];
+  }
+
+  // 이 언어 row 에 글을 저장하는지 (이 화면 언어, 또는 미리보기에서 그 언어 글을 고친 경우).
+  function writesText(lang: Language): boolean {
+    if (lang === locale) return true;
+    if (isNew) return !isEmptyText(draft.text[lang]);
+    return (
+      JSON.stringify(textPayload(draft.text[lang])) !==
+      JSON.stringify(textPayload(initial.text[lang]))
+    );
+  }
+
+  function updateText(lang: Language, patch: Partial<TextDraft>) {
+    // 새 모델의 다른 언어를 처음 고치면 지금 보이는 글(이 화면 언어) 을 바탕으로 시작한다.
     setDraft((d) => ({
       ...d,
-      text: { ...d.text, [locale]: { ...d.text[locale], [field]: value } },
+      text: { ...d.text, [lang]: { ...textOf(d, lang), ...patch } },
     }));
-    if (field === "name") setErrors((e) => ({ ...e, name: undefined }));
+    if ("name" in patch) setErrors((e) => ({ ...e, name: undefined, otherName: undefined }));
+  }
+
+  function setText<K extends keyof TextDraft>(field: K, value: TextDraft[K]) {
+    updateText(locale, { [field]: value } as Partial<TextDraft>);
   }
 
   function setPrice(lang: Language, value: number | null) {
@@ -237,10 +277,19 @@ export default function ModelEditor({
     if (lang === "ko") setErrors((e) => ({ ...e, priceKo: undefined }));
   }
 
-  // 저장하면 이 내용이 들어갈 언어별 모델 (미리보기용). 새 모델은 처음 저장 때 현재 언어 내용이 세 언어에 들어간다.
+  const editApi: PreviewEditApi = {
+    getText: (lang) => textOf(draft, lang),
+    getPrice: (lang) => draft.price[lang],
+    status: draft.status,
+    updateText,
+    setPrice,
+    toggleStatus: () =>
+      setDraft((d) => ({ ...d, status: d.status === "on_sale" ? "sold_out" : "on_sale" })),
+  };
+
+  // 저장하면 이 내용이 들어갈 언어별 모델 (미리보기용).
   function previewModel(lang: Language): SaleModel {
-    const text = isNew ? draft.text[locale] : draft.text[lang];
-    const p = textPayload(text);
+    const p = textPayload(textOf(draft, lang));
     return {
       id: keyRef.current,
       slug: model?.slug ?? "preview",
@@ -261,14 +310,21 @@ export default function ModelEditor({
   // ─── 저장 ───────────────────────────────────────────────────────────
   function validate(): FieldErrors {
     const e: FieldErrors = {};
-    if (!t.name.trim()) e.name = "모델 이름을 입력해 주세요.";
-    if (draft.price.ko === null) e.priceKo = "원화 가격을 입력해 주세요.";
-    if (youtubeTrimmed && !youtubeId) e.youtube = "유튜브 영상 주소를 확인해 주세요.";
+    if (!t.name.trim()) e.name = "모델 이름이 비어 있습니다.";
+    const blank = LANGS.find(
+      (l) => l !== locale && writesText(l) && !textOf(draft, l).name.trim(),
+    );
+    if (blank) {
+      e.otherName = `${LANG_LABEL[blank]} 모델 이름이 비어 있습니다. 미리보기 언어 ${LANG_LABEL[blank]} 에서 입력할 수 있습니다.`;
+    }
+    if (draft.price.ko === null) e.priceKo = "원화 가격이 비어 있습니다.";
+    if (youtubeTrimmed && !youtubeId) e.youtube = "유튜브 영상 주소가 올바르지 않습니다.";
     return e;
   }
 
   function focusFirstError(e: FieldErrors) {
-    const target = e.name
+    const target =
+      e.name || e.otherName
       ? nameRef.current
       : e.priceKo
         ? priceKoRef.current
@@ -300,12 +356,13 @@ export default function ModelEditor({
     );
   }
 
-  async function save(): Promise<void> {
+  // fromPreview: 미리보기 띠의 저장. 입력 오류는 미리보기 띠에 보여주고 편집 화면 칸으로 옮기지 않는다.
+  async function save({ fromPreview = false }: { fromPreview?: boolean } = {}): Promise<void> {
     if (busy) return;
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length > 0) {
-      focusFirstError(e);
+      if (!fromPreview) focusFirstError(e);
       throw new Error("invalid");
     }
     setBusy(true);
@@ -336,7 +393,7 @@ export default function ModelEditor({
       const failed = locals.filter((_, i) => !results[i]);
       if (failed.length > 0) {
         throw new Error(
-          `이미지 ${failed.length}장을 올리지 못했어요. 파일 크기와 형식을 확인해 주세요.\n(${failed
+          `이미지 ${failed.length}장을 올리지 못했습니다. 파일 크기와 형식을 확인해야 합니다.\n(${failed
             .map((f) => f.file?.name)
             .join(", ")})`,
         );
@@ -356,8 +413,8 @@ export default function ModelEditor({
             translation_key: keyRef.current,
             language: lang,
             slug,
-            // 처음엔 입력한 언어의 텍스트를 세 언어에 같이 넣는다.
-            ...textPayload(t),
+            // 따로 입력하지 않은 언어에는 이 화면 언어의 글을 같이 넣는다 (textOf).
+            ...textPayload(textOf(draft, lang)),
             ...sharedPayload(lang, thumbnailUrl, imageUrls),
             order_num: nextOrder,
           })),
@@ -366,7 +423,8 @@ export default function ModelEditor({
       } else {
         for (const lang of LANGS) {
           const row = model.rows[lang];
-          const textPart = lang === locale ? textPayload(t) : {};
+          // 이 화면 언어와, 미리보기에서 고친 다른 언어의 글만 쓴다.
+          const textPart = writesText(lang) ? textPayload(draft.text[lang]) : {};
           if (row) {
             const { error } = await supabase
               .from("sale_models")
@@ -394,7 +452,7 @@ export default function ModelEditor({
       notifier.notifyError();
       setBusy(false);
       setBusyLabel("저장 중...");
-      alert(`저장하지 못했어요.\n${msg}`);
+      alert(`저장하지 못했습니다.\n${msg}`);
       throw err;
     }
 
@@ -418,9 +476,9 @@ export default function ModelEditor({
 
   async function offerTranslation() {
     const proceed = window.confirm(
-      `이 모델의 영어/일본어 번역본도 만드시겠어요?\n\n` +
+      `이 모델의 영어/일본어 번역본도 만드시겠습니까?\n\n` +
         `기존 번역본을 덮어씁니다. AI 번역 비용이 발생합니다.\n\n` +
-        `[확인] 예, 번역할게요\n[취소] 아니오, 한국어만`,
+        `[확인] 예, 번역합니다\n[취소] 아니오, 한국어만`,
     );
     if (!proceed) return;
     setBusyLabel("번역 중...");
@@ -450,18 +508,18 @@ export default function ModelEditor({
         if (error) throw new Error(error.message);
       }
       notifier.notifySaved();
-      alert("영어/일본어 번역본이 저장됐어요.");
+      alert("영어/일본어 번역본을 저장했습니다.");
     } catch (e) {
       const msg = e instanceof Error ? e.message : "unknown error";
       console.error("[admin/sale-models] translation failed:", msg);
       notifier.notifyError();
-      alert(`번역에 실패했어요. 한국어는 그대로 저장됐어요.\n(${msg})`);
+      alert(`번역에 실패했습니다. 한국어는 그대로 저장되었습니다.\n(${msg})`);
     }
   }
 
   function cancel() {
     if (busy) return;
-    if (dirty && !window.confirm("저장하지 않은 변경사항이 있어요. 버리고 목록으로 갈까요?")) {
+    if (dirty && !window.confirm("저장하지 않은 변경사항이 있습니다. 버리고 목록으로 이동하시겠습니까?")) {
       return;
     }
     // 새 이미지는 아직 올리지 않았으니 버킷에서 지울 것도 없다.
@@ -471,12 +529,12 @@ export default function ModelEditor({
   const status = busy
     ? busyLabel
     : saveState === "error"
-      ? "저장하지 못했어요"
+      ? "저장하지 못했습니다"
       : dirty
         ? "● 저장되지 않은 변경사항"
         : isNew
           ? "새 모델 (아직 저장 전)"
-          : "저장된 내용과 같아요";
+          : "저장된 내용과 같습니다";
 
   return (
     <div className="admin-model-editor">
@@ -488,8 +546,8 @@ export default function ModelEditor({
           title={isNew ? "새 모델 등록" : "모델 수정"}
           sub={
             isNew
-              ? "처음 저장할 때 이 언어 내용이 세 언어에 함께 들어가요."
-              : "글은 현재 언어 탭만 바뀌고, 가격 외 나머지는 모든 언어 공통이에요."
+              ? "처음 저장할 때 이 언어 내용이 세 언어에 함께 들어갑니다."
+              : "글은 현재 언어 탭만 바뀌고, 가격 외 나머지는 모든 언어 공통입니다."
           }
           locale={locale}
         />
@@ -511,12 +569,12 @@ export default function ModelEditor({
             className={`admin-form-input${errors.name ? " is-invalid" : ""}`}
             value={t.name}
             aria-invalid={!!errors.name || undefined}
-            aria-describedby={errors.name ? `${idp}-name-err` : undefined}
+            aria-describedby={errors.name || errors.otherName ? `${idp}-name-err` : undefined}
             onChange={(e) => setText("name", e.target.value)}
           />
-          {errors.name && (
+          {(errors.name || errors.otherName) && (
             <p id={`${idp}-name-err`} className="admin-field-error">
-              {errors.name}
+              {errors.name ?? errors.otherName}
             </p>
           )}
         </div>
@@ -550,7 +608,7 @@ export default function ModelEditor({
         <h2 id={`${idp}-sec-price`} className="admin-edit-card-title">
           가격
         </h2>
-        <p className="admin-settings-hint">원화는 필수예요. 달러, 엔을 비우면 0 으로 저장돼요.</p>
+        <p className="admin-settings-hint">원화는 필수입니다. 달러, 엔을 비우면 0 으로 저장됩니다.</p>
         <div className="admin-price-row">
           {LANGS.map((lang) => (
             <div key={lang} className="admin-price-cell">
@@ -596,7 +654,7 @@ export default function ModelEditor({
           포함 파일과 포함 요소
         </h2>
         <p className="admin-settings-hint">
-          Enter 로 다음 항목, 여러 줄을 붙여넣으면 항목별로 나뉘어요.
+          Enter 로 다음 항목을 만듭니다. 여러 줄을 붙여넣으면 항목별로 나뉩니다.
         </p>
         <div className="admin-edit-two">
           <div className="admin-settings-field">
@@ -620,7 +678,12 @@ export default function ModelEditor({
         </div>
       </section>
 
-      <section className="admin-edit-card" aria-labelledby={`${idp}-sec-media`}>
+      <section
+        ref={mediaRef}
+        tabIndex={-1}
+        className="admin-edit-card"
+        aria-labelledby={`${idp}-sec-media`}
+      >
         <h2 id={`${idp}-sec-media`} className="admin-edit-card-title">
           이미지와 영상
         </h2>
@@ -654,11 +717,11 @@ export default function ModelEditor({
               <div className="admin-yt-check">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`https://i.ytimg.com/vi/${youtubeId}/mqdefault.jpg`} alt="" />
-                <span>이 영상이 상세 페이지 맨 위에 보여요.</span>
+                <span>이 영상이 상세 페이지 맨 위에 표시됩니다.</span>
               </div>
             ) : youtubeTrimmed ? (
               <p className={errors.youtube ? "admin-field-error" : "admin-field-warn"}>
-                유튜브 영상 주소가 아니에요. 예: https://www.youtube.com/watch?v=...
+                유튜브 영상 주소가 아닙니다. 예: https://www.youtube.com/watch?v=...
               </p>
             ) : null}
           </div>
@@ -694,8 +757,21 @@ export default function ModelEditor({
       {previewOpen && (
         <ModelPreview
           initialLocale={locale}
+          editorLocale={locale}
           getModel={previewModel}
           contexts={previewContexts}
+          edit={editApi}
+          isNew={isNew}
+          dirty={dirty}
+          busy={busy}
+          busyLabel={busyLabel}
+          canSave={!busy && (isNew || dirty)}
+          errors={Object.values(errors).filter((m): m is string => !!m)}
+          onSave={() => save({ fromPreview: true }).catch(() => {})}
+          onGoToImages={() => {
+            setPreviewOpen(false);
+            setGoToMedia(true);
+          }}
           onClose={() => setPreviewOpen(false)}
         />
       )}

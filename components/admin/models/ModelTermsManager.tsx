@@ -96,16 +96,16 @@ export default function ModelTermsManager({
       console.error("[admin/model-terms] save failed:", msg);
       notifier.notifyError();
       setBusy(false);
-      alert(`저장 중 오류가 발생했어요.\n(${msg})`);
+      alert(`저장 중 오류가 발생했습니다.\n(${msg})`);
       throw e;
     }
     notifier.notifySaved();
 
     if (locale === "ko" && aiTranslationEnabled) {
       const proceed = window.confirm(
-        `"모델 이용 규약" 의 영어/일본어 번역본도 만드시겠어요?\n\n` +
+        `"모델 이용 규약" 의 영어/일본어 번역본도 만드시겠습니까?\n\n` +
           `기존 번역본이 있으면 덮어씁니다. AI 번역 비용이 발생합니다.\n\n` +
-          `[확인] 예, 번역할게요\n[취소] 아니오, 한국어만`,
+          `[확인] 예, 번역합니다\n[취소] 아니오, 한국어만`,
       );
       if (proceed) {
         notifier.notifySaving();
@@ -116,12 +116,12 @@ export default function ModelTermsManager({
             if (value) await persist(value, lang);
           }
           notifier.notifySaved();
-          alert("영어/일본어 번역본이 저장됐어요.");
+          alert("영어/일본어 번역본을 저장했습니다.");
         } catch (e) {
           const msg = e instanceof Error ? e.message : "unknown error";
           console.error("[admin/model-terms] translate failed:", msg);
           notifier.notifyError();
-          alert(`번역에 실패했어요. 한국어는 그대로 저장됐어요.\n(${msg})`);
+          alert(`번역에 실패했습니다. 한국어는 그대로 저장되었습니다.\n(${msg})`);
         }
       }
     }
@@ -134,7 +134,7 @@ export default function ModelTermsManager({
       <div className="admin-main-card">
         <AdminPageHeader
           title="이용 규약"
-          sub="모델 상세 페이지 아래 이용 규약을 관리할 수 있어요. 모든 판매 모델에 공통으로 보이고, 커미션 공지와는 따로 저장돼요."
+          sub="모델 상세 페이지 아래 이용 규약을 관리합니다. 모든 판매 모델에 공통으로 표시되고, 커미션 공지와는 따로 저장됩니다."
           locale={locale}
           saveState={saveState}
         />
@@ -143,7 +143,7 @@ export default function ModelTermsManager({
           <section className="admin-notices-section">
             <h2 className="admin-notices-section-title">공지사항</h2>
             <p className="admin-settings-hint">
-              번호 목록으로 입력하면 상세 페이지에 01, 02 번호가 붙어 보여요.
+              번호 목록으로 입력하면 상세 페이지에 01, 02 번호가 붙어 표시됩니다.
             </p>
             <RichTextEditor
               key={`${locale}-${initialNotice?.id ?? "new"}`}
@@ -156,7 +156,7 @@ export default function ModelTermsManager({
           <section className="admin-notices-section">
             <h2 className="admin-notices-section-title">저작권 범위</h2>
             <p className="admin-settings-hint">
-              표는 바로 저장돼요. 행과 열 이름은 언어 탭마다 따로 입력해 주세요.
+              표는 바로 저장됩니다. 행과 열 이름은 언어 탭마다 따로 입력합니다.
             </p>
             <CopyrightRulesEditor
               variant="model"

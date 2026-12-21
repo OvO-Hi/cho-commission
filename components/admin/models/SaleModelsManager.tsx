@@ -108,7 +108,7 @@ export default function SaleModelsManager({
       console.error("[admin/sale-models] delete failed:", error.message);
       setDeleting(false);
       notifier.notifyError();
-      alert("삭제에 실패했어요.");
+      alert("삭제에 실패했습니다.");
       return;
     }
     // DB 삭제가 성공한 뒤에만 스토리지 파일 정리 (실패하면 파일이 남아 있어 복구 가능).
@@ -176,7 +176,7 @@ export default function SaleModelsManager({
     <div className="admin-main-card">
       <AdminPageHeader
         title="모델"
-        sub="모델 판매 페이지에 올릴 모델을 관리할 수 있어요. 판매 상태와 공개 여부는 목록에서 바로 바꿀 수 있어요."
+        sub="모델 판매 페이지에 올릴 모델을 관리합니다. 판매 상태와 공개 여부는 목록에서 바로 바꿀 수 있습니다."
         locale={locale}
         saveState={saveState}
       />
@@ -203,7 +203,7 @@ export default function SaleModelsManager({
           <ul className="admin-models-list">
             {models.length === 0 && (
               <li className="admin-pricing-empty">
-                등록된 모델이 없어요. 위 버튼으로 첫 모델을 등록해 주세요.
+                등록된 모델이 없습니다. 위 버튼으로 첫 모델을 등록할 수 있습니다.
               </li>
             )}
             {models.map((m) => (
@@ -227,8 +227,8 @@ export default function SaleModelsManager({
 
       {pendingDelete && (
         <ConfirmDeleteDialog
-          title={`"${modelName(pendingDelete)}" 모델을 삭제할까요?`}
-          message="KO/EN/JP 세 언어 내용과 업로드한 이미지가 모두 삭제되고 되돌릴 수 없어요. 판매 상태만 바꾸려면 판매완료나 비공개를 써 주세요."
+          title={`"${modelName(pendingDelete)}" 모델을 삭제하시겠습니까?`}
+          message="KO/EN/JP 세 언어 내용과 업로드한 이미지가 모두 삭제되고 되돌릴 수 없습니다. 판매 상태만 바꾸려면 판매완료나 비공개를 사용합니다."
           busy={deleting}
           onCancel={() => setPendingDelete(null)}
           onConfirm={confirmDeleteModel}

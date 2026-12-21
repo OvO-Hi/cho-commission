@@ -116,7 +116,7 @@ export default function ModelImagesField({
 }) {
   const thumbInputRef = useRef<HTMLInputElement>(null);
   const imagesInputRef = useRef<HTMLInputElement>(null);
-  const reject = () => alert("이미지 파일만 올릴 수 있어요.");
+  const reject = () => alert("이미지 파일만 올릴 수 있습니다.");
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -147,7 +147,7 @@ export default function ModelImagesField({
       <div className="admin-settings-field">
         <span className="admin-settings-label">썸네일</span>
         <p className="admin-settings-hint">
-          목록 카드에 정사각형으로 보여요. 없으면 첫 번째 상세 이미지를 써요.
+          목록 카드에 정사각형으로 표시됩니다. 없으면 첫 번째 상세 이미지를 사용합니다.
         </p>
         <input
           ref={thumbInputRef}
@@ -161,7 +161,7 @@ export default function ModelImagesField({
         />
         <DropZone
           className="admin-image-tiles admin-image-tiles-single"
-          label="썸네일 (파일을 끌어다 놓을 수 있어요)"
+          label="썸네일 (파일을 끌어다 놓을 수 있습니다)"
           onFiles={setThumbFiles}
         >
           {thumbnail ? (
@@ -203,7 +203,7 @@ export default function ModelImagesField({
       <div className="admin-settings-field">
         <span className="admin-settings-label">상세 이미지</span>
         <p className="admin-settings-hint">
-          상세 페이지에 이 순서대로 원본 비율로 보여요. 끌어서 순서를 바꿀 수 있어요.
+          상세 페이지에 이 순서대로 원본 비율로 표시됩니다. 끌어서 순서를 바꿀 수 있습니다.
         </p>
         <input
           ref={imagesInputRef}
@@ -218,7 +218,7 @@ export default function ModelImagesField({
         />
         <DropZone
           className="admin-image-tiles"
-          label="상세 이미지 (파일을 끌어다 놓을 수 있어요)"
+          label="상세 이미지 (파일을 끌어다 놓을 수 있습니다)"
           onFiles={addImageFiles}
         >
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

@@ -174,13 +174,13 @@ export default function CollabManager({
 
   function validate(list: Artist[]): string | null {
     for (const a of list) {
-      if (!a.text[locale].title.trim()) return "작가 이름을 입력해 주세요.";
+      if (!a.text[locale].title.trim()) return "작가 이름이 비어 있습니다.";
       if (a.discount_type === "percent") {
         const v = a.values.ko;
         if (!Number.isFinite(v) || v < 0 || v > 100)
-          return "할인율은 0부터 100 사이로 입력해 주세요.";
+          return "할인율은 0부터 100 사이여야 합니다.";
       } else if (LANGS.some((l) => !Number.isFinite(a.values[l]) || a.values[l] < 0)) {
-        return "할인 금액은 0 이상으로 입력해 주세요.";
+        return "할인 금액은 0 이상이어야 합니다.";
       }
     }
     return null;
@@ -226,7 +226,7 @@ export default function CollabManager({
       console.error("[admin/collab] save failed:", msg);
       notifier.notifyError();
       setBusy(false);
-      alert(`저장 중 오류가 발생했어요.\n(${msg})`);
+      alert(`저장 중 오류가 발생했습니다.\n(${msg})`);
       throw e;
     }
     notifier.notifySaved();
@@ -252,9 +252,9 @@ export default function CollabManager({
 
   async function offerTranslation(list: Artist[]) {
     const proceed = window.confirm(
-      `변경된 작가 ${list.length}명의 영어/일본어 번역본도 만드시겠어요?\n\n` +
+      `변경된 작가 ${list.length}명의 영어/일본어 번역본도 만드시겠습니까?\n\n` +
         `기존 번역본을 덮어씁니다. AI 번역 비용이 발생합니다.\n\n` +
-        `[확인] 예, 번역할게요\n[취소] 아니오, 한국어만`,
+        `[확인] 예, 번역합니다\n[취소] 아니오, 한국어만`,
     );
     if (!proceed) return;
 
@@ -326,7 +326,7 @@ export default function CollabManager({
     if (error || !data) {
       console.error("[admin/collab] add failed:", error?.message);
       notifier.notifyError();
-      alert("작가 추가에 실패했어요.");
+      alert("작가 추가에 실패했습니다.");
       return;
     }
     const [artist] = buildArtists(data);
@@ -353,7 +353,7 @@ export default function CollabManager({
     if (error) {
       console.error("[admin/collab] delete failed:", error.message);
       notifier.notifyError();
-      alert("삭제에 실패했어요.");
+      alert("삭제에 실패했습니다.");
       return;
     }
     setPendingDelete(null);
@@ -364,7 +364,7 @@ export default function CollabManager({
 
   async function togglePublished(a: Artist, next: boolean) {
     if (next && !a.text.ko.title.trim()) {
-      alert("KO 탭에서 작가 이름을 먼저 입력하고 저장해 주세요.");
+      alert("공개하려면 KO 탭에서 작가 이름을 먼저 입력하고 저장해야 합니다.");
       return;
     }
     patchArtist(a.key, (x) => ({ ...x, is_published: next }));
@@ -411,23 +411,23 @@ export default function CollabManager({
   const status = busy
     ? "저장 중..."
     : saveState === "error"
-      ? "저장하지 못했어요"
+      ? "저장하지 못했습니다"
       : dirtyKeys.length > 0
         ? `● 저장되지 않은 변경사항 ${dirtyKeys.length}개`
         : saveState === "saving"
           ? "저장 중..."
-          : "모든 변경사항이 저장됐어요";
+          : "모든 변경사항이 저장되었습니다";
 
   return (
     <div className="admin-collab-page">
       <div className="admin-main-card admin-edit-head">
         <AdminPageHeader
           title="협업 작가 관리"
-          sub="Live2D 페이지 협업 작가 코너와 할인. 이름, 분류, 소개는 언어 탭별로 입력해요."
+          sub="Live2D 페이지 협업 작가 코너와 할인. 이름, 분류, 소개는 언어 탭별로 입력합니다."
           locale={locale}
         />
         <p className="admin-collab-note">
-          할인은 &quot;일러스트 + 리깅&quot; 가격에만 적용돼요. 공개 토글과 순서는 바로 저장돼요.
+          할인은 &quot;일러스트 + 리깅&quot; 가격에만 적용됩니다. 공개 토글과 순서는 바로 저장됩니다.
         </p>
       </div>
 
@@ -443,7 +443,7 @@ export default function CollabManager({
           <div className="admin-collab-list">
             {artists.length === 0 && (
               <p className="admin-edit-card admin-pricing-empty">
-                등록된 협업 작가가 없어요. 아래 버튼으로 추가해 주세요.
+                등록된 협업 작가가 없습니다. 아래 버튼으로 추가할 수 있습니다.
               </p>
             )}
             {artists.map((a) => (
@@ -472,8 +472,8 @@ export default function CollabManager({
 
       {pendingDelete && (
         <ConfirmDeleteDialog
-          title={`"${artistName(pendingDelete)}" 작가를 삭제할까요?`}
-          message="KO/EN/JP 세 언어 내용이 모두 삭제되고 되돌릴 수 없어요. Live2D 페이지의 협업 작가 코너에서도 사라져요."
+          title={`"${artistName(pendingDelete)}" 작가를 삭제하시겠습니까?`}
+          message="KO/EN/JP 세 언어 내용이 모두 삭제되고 되돌릴 수 없습니다. Live2D 페이지의 협업 작가 코너에서도 사라집니다."
           busy={deleting}
           onCancel={() => setPendingDelete(null)}
           onConfirm={confirmDeleteArtist}
@@ -685,7 +685,7 @@ function ArtistCard({
           </div>
           {artist.discount_type === "fixed" && (
             <p className="admin-settings-hint">
-              페이지 언어에 맞는 통화의 금액이 빠져요 (KO 원, EN 달러, JP 엔).
+              페이지 언어에 맞는 통화의 금액만큼 할인됩니다 (KO 원, EN 달러, JP 엔).
             </p>
           )}
         </fieldset>

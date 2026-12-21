@@ -10,6 +10,8 @@ import { createPortal } from "react-dom";
 //   - 부모 문서의 스타일시트(<link>, <style>) 와 html/body 클래스(폰트 변수) 를 iframe 문서에 복제한다.
 //   - React 트리는 그대로라 입력값이 바뀌면 바로 반영된다.
 //   - 내용은 inert: 링크와 버튼이 동작하지 않는다 (미리보기라 이동, 모달 열림 없음).
+//     interactive 를 켜면 inert 를 풀어 미리보기 안에서 누를 수 있다 (모델 미리보기의 바로 수정).
+//     이때 눌리면 안 되는 링크와 버튼은 그리는 쪽에서 막는다.
 //   - iframe 은 scrolling="no" 에 내용 높이만큼 키우고, 스크롤과 자르기는 바깥 래퍼가 맡는다.
 
 /** 공개 사이트 PC 기준 폭. PC 미리보기는 이 폭으로 그린 뒤 패널 폭에 맞춰 축소 */
@@ -63,12 +65,14 @@ function PreviewDocument({
   title,
   width,
   height,
+  interactive,
   onContentHeight,
   children,
 }: {
   title: string;
   width: number;
   height: number;
+  interactive: boolean;
   onContentHeight: (h: number) => void;
   children: ReactNode;
 }) {
@@ -129,6 +133,12 @@ function PreviewDocument({
     };
   }, []);
 
+  useEffect(() => {
+    if (!mount) return;
+    if (interactive) mount.removeAttribute("inert");
+    else mount.setAttribute("inert", "");
+  }, [mount, interactive]);
+
   // 내용 높이 보고 (iframe 문서의 ResizeObserver)
   useEffect(() => {
     if (!mount) return;
@@ -147,7 +157,7 @@ function PreviewDocument({
         ref={iframeRef}
         title={title}
         srcDoc={srcDoc}
-        tabIndex={-1}
+        tabIndex={interactive ? undefined : -1}
         scrolling="no"
         width={width}
         height={height}
@@ -160,7 +170,15 @@ function PreviewDocument({
 }
 
 /** PC 미리보기: 1280px 문서를 패널 폭에 맞춰 축소. 세로 스크롤은 바깥(미리보기 화면) 이 맡는다 */
-export function DesktopFrame({ title, children }: { title: string; children: ReactNode }) {
+export function DesktopFrame({
+  title,
+  interactive = false,
+  children,
+}: {
+  title: string;
+  interactive?: boolean;
+  children: ReactNode;
+}) {
   const outerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number | null>(null);
   const [contentHeight, setContentHeight] = useState(0);
@@ -194,6 +212,7 @@ export function DesktopFrame({ title, children }: { title: string; children: Rea
           title={title}
           width={DESKTOP_WIDTH}
           height={docHeight}
+          interactive={interactive}
           onContentHeight={setContentHeight}
         >
           {children}
@@ -204,7 +223,15 @@ export function DesktopFrame({ title, children }: { title: string; children: Rea
 }
 
 /** 모바일 미리보기: 390px 폰 화면을 실제 크기로, 안은 세로 스크롤. 패널이 폰보다 좁으면 맞춰 축소 */
-export function PhoneFrame({ title, children }: { title: string; children: ReactNode }) {
+export function PhoneFrame({
+  title,
+  interactive = false,
+  children,
+}: {
+  title: string;
+  interactive?: boolean;
+  children: ReactNode;
+}) {
   const outerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [contentHeight, setContentHeight] = useState(0);
@@ -246,6 +273,7 @@ export function PhoneFrame({ title, children }: { title: string; children: React
             title={title}
             width={PHONE_WIDTH}
             height={Math.max(PHONE_HEIGHT, contentHeight)}
+            interactive={interactive}
             onContentHeight={setContentHeight}
           >
             {children}

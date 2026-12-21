@@ -16,7 +16,7 @@ export function useDirtyGuard(dirtyCount: number, save: () => Promise<void>) {
     if (dirtyCount === 0) return;
     const handler = (e: BeforeUnloadEvent) => {
       e.preventDefault();
-      e.returnValue = "변경사항이 저장되지 않았어요. 페이지를 떠나시겠어요?";
+      e.returnValue = "변경사항이 저장되지 않았습니다. 페이지를 떠나시겠습니까?";
       return e.returnValue;
     };
     window.addEventListener("beforeunload", handler);

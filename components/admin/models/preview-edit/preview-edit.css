@@ -1,0 +1,348 @@
+/*
+ * 어드민 모델 미리보기의 바로 수정 표시 (components/admin/models/preview-edit).
+ * 어드민 모델 편집 화면에서만 불러오는 파일이라 공개 페이지에는 실리지 않는다.
+ * 미리보기 iframe 은 부모 문서의 스타일시트를 복제하므로 iframe 안에도 같이 적용된다.
+ */
+
+/* ─── 수정 가능한 글자 ─── */
+.mpe-edit {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin: -2px -6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  outline: 1px solid transparent;
+  outline-offset: 0;
+  cursor: var(--cursor-text, text);
+  transition:
+    outline-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mpe-edit-block {
+  display: block;
+}
+
+.mpe-edit:hover,
+.mpe-edit:focus-visible {
+  outline-color: rgba(106, 169, 75, 0.55);
+  background: rgba(158, 225, 122, 0.12);
+}
+
+.mpe-edit:focus-visible {
+  outline-width: 2px;
+}
+
+.mpe-placeholder {
+  color: #b5b5b5;
+  font-weight: 400;
+}
+
+/* 연필 (판매 상태 배지에서는 전환 아이콘) */
+.mpe-pencil {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #6aa94b;
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+  pointer-events: none;
+}
+
+.mpe-edit:hover > .mpe-pencil,
+.mpe-edit:focus-visible > .mpe-pencil,
+.mpe-badge:hover > .mpe-pencil,
+.mpe-badge:focus-visible > .mpe-pencil {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 입력 상태: 원래 글자와 같은 글꼴, 크기, 색 */
+.mpe-input {
+  display: block;
+  box-sizing: border-box;
+  margin: -2px -6px;
+  width: calc(100% + 12px);
+  padding: 2px 6px;
+  border: 1px solid #6aa94b;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(158, 225, 122, 0.3);
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  outline: none;
+  cursor: var(--cursor-text, text);
+}
+
+.mpe-input::placeholder {
+  color: #b5b5b5;
+  font-weight: 400;
+}
+
+.mpe-textarea {
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+}
+
+/* ─── 판매 상태 배지 (눌러서 전환) ─── */
+.mpe-badge {
+  position: relative;
+  font-family: inherit;
+  cursor: var(--cursor-pointer, pointer);
+  transition: box-shadow 0.15s ease;
+}
+
+.mpe-badge:hover,
+.mpe-badge:focus-visible {
+  box-shadow: 0 0 0 3px rgba(158, 225, 122, 0.35);
+  outline: none;
+}
+
+/* ─── 포함 파일, 포함 요소 목록 ─── */
+.mpe-list-item {
+  position: relative;
+  padding-right: 30px;
+}
+
+.mpe-item-delete {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(58, 58, 58, 0.12);
+  border-radius: 50%;
+  background: #fff;
+  color: #c0504d;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease;
+  cursor: var(--cursor-pointer, pointer);
+}
+
+.mpe-list-item:hover > .mpe-item-delete,
+.mpe-item-delete:focus-visible {
+  opacity: 1;
+}
+
+.mpe-item-delete:hover {
+  background: #fdecea;
+}
+
+.mpe-list-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #b5b5b5;
+}
+
+.mpe-add {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px dashed rgba(106, 169, 75, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: #5b9440;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: var(--cursor-pointer, pointer);
+}
+
+.mpe-add:hover,
+.mpe-add:focus-visible {
+  background: rgba(158, 225, 122, 0.15);
+}
+
+/* ─── 수정하지 않는 영역 (이미지, 구매 문의, 이용 규약) ─── */
+.mpe-contents {
+  display: contents;
+}
+
+.mpe-locked {
+  position: relative;
+  border-radius: 18px;
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+  transition: outline-color 0.15s ease;
+}
+
+.mpe-locked:hover,
+.mpe-locked:focus-within {
+  outline-color: rgba(58, 58, 58, 0.25);
+}
+
+.mpe-locked:focus-visible {
+  outline: 2px solid rgba(106, 169, 75, 0.6);
+}
+
+/* 갤러리 칸에서 그리드 셀 높이를 그대로 따르게 */
+.mpe-inert {
+  display: contents;
+}
+
+.mpe-locked-hint {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(43, 43, 43, 0.88);
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s;
+}
+
+.mpe-locked-compact .mpe-locked-hint {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.mpe-locked:hover > .mpe-locked-hint,
+.mpe-locked:focus-within > .mpe-locked-hint {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.mpe-locked-compact:hover > .mpe-locked-hint,
+.mpe-locked-compact:focus-within > .mpe-locked-hint {
+  transform: translate(-50%, -50%);
+}
+
+.mpe-locked-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mpe-locked-btn {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #9ee17a;
+  color: #2b2b2b;
+  font: inherit;
+  font-weight: 600;
+  cursor: var(--cursor-pointer, pointer);
+}
+
+.mpe-locked-btn:hover,
+.mpe-locked-btn:focus-visible {
+  background: #b5ea98;
+}
+
+.mpe-gallery-empty {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  border: 1px dashed rgba(58, 58, 58, 0.18);
+  border-radius: 18px;
+  color: #9a9a9a;
+  font-size: 0.9rem;
+}
+
+/* 터치 기기: 마우스를 올릴 수 없으니 수정 표시를 늘 보인다 */
+@media (hover: none) {
+  .mpe-edit {
+    outline-color: rgba(106, 169, 75, 0.35);
+  }
+
+  .mpe-edit > .mpe-pencil,
+  .mpe-badge > .mpe-pencil,
+  .mpe-list-item > .mpe-item-delete {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mpe-item-delete {
+    transform: translateY(-50%);
+  }
+}
+
+/* ─── 미리보기 안내 띠 (iframe 바깥, 어드민 화면) ─── */
+.admin-model-preview-status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-model-preview-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #8a6a00;
+}
+
+.admin-model-preview-dirty {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #c0504d;
+}
+
+.admin-model-preview-saved {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #8a8a8a;
+}
+
+.admin-model-preview-errors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #c0504d;
+}
+
+.admin-model-preview-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #5c5c5c;
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-model-preview-marks input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #6aa94b;
+  cursor: pointer;
+}
