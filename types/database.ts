@@ -103,9 +103,22 @@ export type Commission = {
   deadline: string | null;
   // 첨부 이미지 공개 URL 배열. Supabase Storage 'commission-images' 버킷에 업로드된 파일들.
   image_urls: string[] | null;
+  // Live2D 신청 때 고른 협업 작가 스냅샷 (마이그레이션 010 의 nullable jsonb). 선택이 없거나
+  // 이전 신청, 일러스트 신청이면 null. 이 컬럼을 select 하지 않는 기존 코드와 일러스트 폼 insert 가
+  // 그대로 통과하도록 optional.
+  collab_artists?: CommissionCollabSnapshot[] | null;
   created_at: string;
   updated_at: string;
 }
+
+// 신청 시점의 협업 작가 정보. 작가가 나중에 수정, 삭제돼도 신청 내역은 그대로 남도록 값을 복사해 둔다.
+// discount_value 는 language 통화 기준 (fixed 일 때 KO 원, EN 달러, JP 엔).
+export type CommissionCollabSnapshot = {
+  title: string;
+  discount_type: CollabDiscountType;
+  discount_value: number;
+  language: Language;
+};
 
 export type Banner = {
   id: string;
@@ -238,6 +251,76 @@ export type SampleImage = {
   created_at: string;
 }
 
+// ─── 2026-12 추가 기능 (마이그레이션 010) ───────────────────────────────
+
+// 협업 작가. row-per-language + translation_key. discount_type / link_url / order_num /
+// is_published 는 언어 공통 값이라 어드민이 같은 translation_key 의 row 에 함께 쓴다.
+// discount_value: percent 면 % 수치(세 언어 같은 값), fixed 면 그 row 언어 통화 금액.
+export type CollabDiscountType = "percent" | "fixed";
+
+export type CollabArtistRow = {
+  id: string;
+  translation_key: string;
+  language: Language;
+  category: string;
+  title: string;
+  description: string;
+  discount_type: CollabDiscountType;
+  discount_value: number;
+  link_url: string | null;
+  order_num: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SaleModelStatus = "on_sale" | "sold_out";
+
+// 판매 모델. row-per-language + translation_key. 언어별: name / description /
+// included_files / included_elements / price. 나머지는 언어 공통 (어드민이 함께 씀).
+// included_files, included_elements 는 한 줄에 한 항목인 여러 줄 텍스트.
+export type SaleModelRow = {
+  id: string;
+  translation_key: string;
+  language: Language;
+  slug: string;
+  name: string;
+  description: string;
+  included_files: string;
+  included_elements: string;
+  price: number;
+  status: SaleModelStatus;
+  thumbnail_url: string | null;
+  // 상세 이미지 공개 URL (순서대로). Storage 'sale-models' 버킷.
+  image_urls: string[];
+  youtube_url: string | null;
+  order_num: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+// 모델 이용 규약의 공지 목록. notices(common / notice) 와 같은 모양: 언어당 1행 리치 HTML.
+export type ModelTermNotice = {
+  id: string;
+  content: string;
+  language: Language;
+  translation_key: string;
+  created_at: string;
+  updated_at: string;
+};
+
+// 모델 이용 규약 표. copyright_* 와 같은 컬럼 (deprecated boolean 컬럼은 없음).
+// source_id: 마이그레이션 시드 때 복사해 온 원본 row id. 어드민이 추가한 행/열은 null.
+export type ModelCopyrightRule = Pick<
+  CopyrightRule,
+  "id" | "label" | "label_en" | "label_jp" | "order_num" | "created_at" | "updated_at"
+> & { source_id: string | null };
+
+export type ModelCopyrightColumn = CopyrightColumn & { source_id: string | null };
+
+export type ModelCopyrightRuleValue = CopyrightRuleValue;
+
 // supabase-js Generic 용 Database 타입.
 // Insert / Update 는 자동 생성 컬럼(id, created_at 등)을 선택값으로 둡니다.
 type Timestamps = "id" | "created_at" | "updated_at";
@@ -361,6 +444,46 @@ export type Database = {
         Row: Live2DTypeItem;
         Insert: InsertOf<Live2DTypeItem>;
         Update: UpdateOf<Live2DTypeItem>;
+        Relationships: [];
+      };
+      collab_artists: {
+        Row: CollabArtistRow;
+        Insert: InsertOf<CollabArtistRow>;
+        Update: UpdateOf<CollabArtistRow>;
+        Relationships: [];
+      };
+      sale_models: {
+        Row: SaleModelRow;
+        Insert: InsertOf<SaleModelRow>;
+        Update: UpdateOf<SaleModelRow>;
+        Relationships: [];
+      };
+      model_term_notices: {
+        Row: ModelTermNotice;
+        Insert: InsertOf<ModelTermNotice>;
+        Update: UpdateOf<ModelTermNotice>;
+        Relationships: [];
+      };
+      model_copyright_rules: {
+        Row: ModelCopyrightRule;
+        Insert: Omit<InsertOf<ModelCopyrightRule>, "source_id"> & {
+          source_id?: string | null;
+        };
+        Update: UpdateOf<ModelCopyrightRule>;
+        Relationships: [];
+      };
+      model_copyright_columns: {
+        Row: ModelCopyrightColumn;
+        Insert: Omit<InsertOf<ModelCopyrightColumn>, "source_id"> & {
+          source_id?: string | null;
+        };
+        Update: UpdateOf<ModelCopyrightColumn>;
+        Relationships: [];
+      };
+      model_copyright_rule_values: {
+        Row: ModelCopyrightRuleValue;
+        Insert: CopyrightRuleValueInsert;
+        Update: CopyrightRuleValueUpdate;
         Relationships: [];
       };
     };

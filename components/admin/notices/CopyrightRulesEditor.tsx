@@ -32,10 +32,32 @@ import type {
   CopyrightColumn,
   CopyrightRule,
   CopyrightRuleValue,
+  Database,
   Language,
 } from "@/types/database";
 
 const SAVE_DEBOUNCE_MS = 500;
+
+// 같은 편집기로 두 종류의 표를 편집한다.
+//   commission (기본): 공지 관리의 저작권 범위 (copyright_*)
+//   model            : 모델 판매 관리의 이용 규약 표 (model_copyright_*, 마이그레이션 010). 컬럼 구조가 같고
+//                      deprecated boolean 컬럼만 없다.
+// 테이블 이름은 아래 상수에서만 고르고, supabase 타입은 기존 copyright_* 기준으로 둔다
+// (두 테이블 묶음의 행/열/셀 컬럼이 같아 런타임 쿼리 모양이 동일).
+const TABLES = {
+  commission: {
+    rules: "copyright_rules",
+    columns: "copyright_columns",
+    values: "copyright_rule_values",
+  },
+  model: {
+    rules: "model_copyright_rules",
+    columns: "model_copyright_columns",
+    values: "model_copyright_rule_values",
+  },
+} as const;
+
+export type CopyrightTableVariant = keyof typeof TABLES;
 
 type Props = {
   initialRules: CopyrightRule[];
@@ -45,6 +67,16 @@ type Props = {
   // copyright_columns 는 label_ko/en/jp 한 row 통합 패턴이라 이 prop 으로
   // 어느 컬럼을 편집할지만 결정.
   locale: Language;
+  // 생략하면 기존 공지 관리 표(copyright_*).
+  variant?: CopyrightTableVariant;
+  // 셀(O X) 을 바로 저장하지 않고 바깥 상태로 다룰 때 (모델 이용 규약: 미리보기와 같은 상태, 저장 버튼으로 저장).
+  // 생략하면 기존처럼 누르는 즉시 저장.
+  cells?: {
+    isChecked: (ruleId: number, columnId: number) => boolean;
+    onToggle: (ruleId: number, columnId: number, next: boolean) => void;
+  };
+  // 행과 열이 바뀔 때 알림 (미리보기가 지금 라벨과 구성을 쓰도록).
+  onShapeChange?: (shape: { rules: CopyrightRule[]; columns: CopyrightColumn[] }) => void;
 };
 
 // 현재 locale 에서 column 라벨이 들어있는 컬럼명.
@@ -75,8 +107,13 @@ export default function CopyrightRulesEditor({
   initialColumns,
   initialValues,
   locale,
+  variant = "commission",
+  cells,
+  onShapeChange,
 }: Props) {
   const router = useRouter();
+  // 표 묶음별 테이블. 타입은 copyright_* 기준 (위 TABLES 주석 참고).
+  const T = TABLES[variant] as unknown as (typeof TABLES)["commission"];
   const notifier = useSaveStateNotifier();
 
   const [rules, setRules] = useState<CopyrightRule[]>(initialRules);
@@ -96,6 +133,12 @@ export default function CopyrightRulesEditor({
     for (const v of initialValues) m.set(cellKey(v.rule_id, v.column_id), v.checked);
     setValueMap(m);
   }, [initialValues]);
+
+  const onShapeChangeRef = useRef(onShapeChange);
+  onShapeChangeRef.current = onShapeChange;
+  useEffect(() => {
+    onShapeChangeRef.current?.({ rules, columns });
+  }, [rules, columns]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -126,18 +169,23 @@ export default function CopyrightRulesEditor({
     // label (ko) 은 NOT NULL — 빈 문자열로 초기화. label_en/jp 는 현재 탭 언어일
     // 때만 빈 문자열로 채우고 그 외는 null (어드민이 각 탭에서 따로 입력).
     const { data, error } = await supabase
-      .from("copyright_rules")
+      .from(T.rules)
       .insert({
         label: "",
         label_en: locale === "en" ? "" : null,
         label_jp: locale === "jp" ? "" : null,
-        allow_personal: false,
-        allow_sns: false,
-        allow_broadcast: false,
-        allow_youtube: false,
-        allow_goods: false,
+        // 모델 표(model_copyright_rules) 에는 deprecated boolean 컬럼이 없어 보내지 않는다.
+        ...(variant === "commission"
+          ? {
+              allow_personal: false,
+              allow_sns: false,
+              allow_broadcast: false,
+              allow_youtube: false,
+              allow_goods: false,
+            }
+          : {}),
         order_num: max + 1,
-      })
+      } as Database["public"]["Tables"]["copyright_rules"]["Insert"])
       .select()
       .single();
     setBusy(false);
@@ -157,7 +205,7 @@ export default function CopyrightRulesEditor({
     notifier?.notifySaving();
     const supabase = createClient();
     const { error } = await supabase
-      .from("copyright_rules")
+      .from(T.rules)
       .delete()
       .eq("id", id);
     setBusy(false);
@@ -188,7 +236,7 @@ export default function CopyrightRulesEditor({
     notifier?.notifySaving();
     const supabase = createClient();
     const { error } = await supabase
-      .from("copyright_rules")
+      .from(T.rules)
       .update(patch)
       .eq("id", id);
     if (error) {
@@ -215,7 +263,7 @@ export default function CopyrightRulesEditor({
     const results = await Promise.all(
       reordered.map((r, i) =>
         supabase
-          .from("copyright_rules")
+          .from(T.rules)
           .update({ order_num: i })
           .eq("id", r.id),
       ),
@@ -252,7 +300,7 @@ export default function CopyrightRulesEditor({
       order_num: max + 1,
     };
     const { data, error } = await supabase
-      .from("copyright_columns")
+      .from(T.columns)
       .insert(insertPayload)
       .select()
       .single();
@@ -276,7 +324,7 @@ export default function CopyrightRulesEditor({
     notifier?.notifySaving();
     const supabase = createClient();
     const { error } = await supabase
-      .from("copyright_columns")
+      .from(T.columns)
       .delete()
       .eq("id", id);
     setBusy(false);
@@ -305,7 +353,7 @@ export default function CopyrightRulesEditor({
     notifier?.notifySaving();
     const supabase = createClient();
     const { error } = await supabase
-      .from("copyright_columns")
+      .from(T.columns)
       .update(patch)
       .eq("id", id);
     if (error) {
@@ -321,6 +369,10 @@ export default function CopyrightRulesEditor({
   // 셀 토글 — (rule_id, column_id) upsert
   // ─────────────────────────────────────────────────────────────────────
   async function toggleCell(ruleId: number, columnId: number, next: boolean) {
+    if (cells) {
+      cells.onToggle(ruleId, columnId, next);
+      return;
+    }
     const key = cellKey(ruleId, columnId);
     // 낙관적 업데이트.
     setValueMap((prev) => {
@@ -331,7 +383,7 @@ export default function CopyrightRulesEditor({
     notifier?.notifySaving();
     const supabase = createClient();
     const { error } = await supabase
-      .from("copyright_rule_values")
+      .from(T.values)
       .upsert(
         { rule_id: ruleId, column_id: columnId, checked: next },
         { onConflict: "rule_id,column_id" },
@@ -400,7 +452,11 @@ export default function CopyrightRulesEditor({
                     key={rule.id}
                     rule={rule}
                     columns={sortedColumns}
-                    valueMap={valueMap}
+                    isChecked={(columnId) =>
+                      cells
+                        ? cells.isChecked(rule.id, columnId)
+                        : (valueMap.get(cellKey(rule.id, columnId)) ?? false)
+                    }
                     locale={locale}
                     onUpdateLabel={(patch) => updateRuleLabel(rule.id, patch)}
                     onDelete={() => deleteRule(rule.id)}
@@ -533,7 +589,7 @@ function ColumnHeader({
 function RuleRow({
   rule,
   columns,
-  valueMap,
+  isChecked,
   locale,
   onUpdateLabel,
   onDelete,
@@ -542,7 +598,7 @@ function RuleRow({
 }: {
   rule: CopyrightRule;
   columns: CopyrightColumn[];
-  valueMap: Map<string, boolean>;
+  isChecked: (columnId: number) => boolean;
   locale: Language;
   onUpdateLabel: (patch: {
     label?: string;
@@ -629,7 +685,7 @@ function RuleRow({
         />
       </td>
       {columns.map((c) => {
-        const checked = valueMap.get(cellKey(rule.id, c.id)) ?? false;
+        const checked = isChecked(c.id);
         return (
           <td key={c.id} className="admin-copyright-check-cell">
             <input

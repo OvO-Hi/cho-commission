@@ -59,12 +59,45 @@ export type PageMessages = {
   // 샘플 페이지
   live2d_sample_title: string;
   illust_sample_title: string;
+  sample_more: string;
 
   // 제출 완료 페이지
   submission_complete_title: string;
   submission_complete_sub: string;
   submission_title: string;
   attached_images_label: string;
+
+
+  // 협업 작가 코너 (Live2D)
+  collab_section_title: string;
+  collab_section_sub: string;
+  collab_discount_label: string;
+  collab_view_artist: string;
+  collab_select: string;
+  collab_applied_label: string;
+  collab_applies_to: string;
+  collab_clear_all: string;
+  collab_original_price: string;
+  collab_discounted_price: string;
+
+  // 모델 판매 (상단 메뉴 라벨은 다른 메뉴처럼 영어 고정 "Model" 이라 여기 없음)
+  models_title: string;
+  models_subtitle: string;
+  models_empty: string;
+  model_status_on_sale: string;
+  model_status_sold_out: string;
+  model_back_to_list: string;
+  model_description: string;
+  model_included_files: string;
+  model_included_elements: string;
+  model_terms: string;
+  model_inquiry: string;
+  model_sold_out_note: string;
+  model_gallery_aria: string;
+  model_video_title: string;
+  modal_close: string;
+  model_copy_hint: string;
+  model_copied: string;
 };
 
 export const pageMessages: Record<Language, PageMessages> = {
@@ -111,12 +144,42 @@ export const pageMessages: Record<Language, PageMessages> = {
 
     live2d_sample_title: "Live2D 샘플",
     illust_sample_title: "Illust 샘플",
+    sample_more: "더 많은 샘플로 이동",
 
     submission_complete_title: "제출이 완료되었습니다",
     submission_complete_sub:
       "빠른 시일 내에 적어주신 연락처로 답변드리겠습니다",
     submission_title: "신청 내역",
     attached_images_label: "첨부 이미지",
+
+    collab_section_title: "협업 작가",
+    collab_section_sub: "함께 신청하시면 할인을 받으실 수 있습니다.",
+    collab_discount_label: "동시 신청 할인",
+    collab_view_artist: "작가님 보러가기 →",
+    collab_select: "선택하기",
+    collab_applied_label: "협업 할인 적용 중",
+    collab_applies_to: "일러스트 + 리깅 가격에 적용됩니다",
+    collab_clear_all: "전체 해제",
+    collab_original_price: "할인 전 가격",
+    collab_discounted_price: "할인 적용 가격",
+
+    models_title: "모델 판매",
+    models_subtitle: "바로 사용할 수 있는 Live2D 모델을 판매합니다.",
+    models_empty: "지금은 판매 중인 모델이 없습니다.",
+    model_status_on_sale: "판매중",
+    model_status_sold_out: "판매완료",
+    model_back_to_list: "← 목록으로",
+    model_description: "모델 소개",
+    model_included_files: "포함 파일",
+    model_included_elements: "포함 요소",
+    model_terms: "이용 규약",
+    model_inquiry: "구매 문의",
+    model_sold_out_note: "판매가 완료된 모델이라 구매 문의를 받지 않습니다.",
+    model_gallery_aria: "모델 이미지",
+    model_video_title: "모델 소개 영상",
+    modal_close: "닫기",
+    model_copy_hint: "누르면 메일 주소가 복사됩니다",
+    model_copied: "복사되었습니다",
   },
 
   en: {
@@ -163,12 +226,43 @@ export const pageMessages: Record<Language, PageMessages> = {
 
     live2d_sample_title: "Live2D Samples",
     illust_sample_title: "Illust Samples",
+    sample_more: "See more samples",
 
     submission_complete_title: "Your application has been submitted",
     submission_complete_sub:
       "We will get back to you at the contact you provided as soon as possible.",
     submission_title: "Submission details",
     attached_images_label: "Attached images",
+
+    collab_section_title: "Collaborating artists",
+    collab_section_sub: "Apply together and get a discount.",
+    collab_discount_label: "Bundle discount",
+    collab_view_artist: "View artist →",
+    collab_select: "Select",
+    collab_applied_label: "Collab discount applied",
+    collab_applies_to: "Applies to the illustration + rigging price",
+    collab_clear_all: "Clear all",
+    collab_original_price: "Original price",
+    collab_discounted_price: "Discounted price",
+
+    models_title: "Models",
+    models_subtitle: "Ready to use Live2D models for sale.",
+    models_empty: "No models are available right now.",
+    model_status_on_sale: "On sale",
+    model_status_sold_out: "Sold out",
+    model_back_to_list: "← Back to models",
+    model_description: "About this model",
+    model_included_files: "Included files",
+    model_included_elements: "Included features",
+    model_terms: "Terms of use",
+    model_inquiry: "Purchase inquiry",
+    model_sold_out_note:
+      "This model is sold out, so purchase inquiries are closed.",
+    model_gallery_aria: "Model images",
+    model_video_title: "Model showcase video",
+    modal_close: "Close",
+    model_copy_hint: "Click to copy the email address",
+    model_copied: "Copied",
   },
 
   jp: {
@@ -214,12 +308,43 @@ export const pageMessages: Record<Language, PageMessages> = {
 
     live2d_sample_title: "Live2Dサンプル",
     illust_sample_title: "イラストサンプル",
+    sample_more: "もっとサンプルを見る",
 
     submission_complete_title: "申請が完了しました",
     submission_complete_sub:
       "ご記入いただいた連絡先に、できるだけ早くご連絡いたします。",
     submission_title: "申請内容",
     attached_images_label: "添付画像",
+
+    collab_section_title: "コラボ作家",
+    collab_section_sub: "一緒にお申し込みいただくと割引が受けられます。",
+    collab_discount_label: "同時申込割引",
+    collab_view_artist: "作家様を見る →",
+    collab_select: "選択する",
+    collab_applied_label: "コラボ割引適用中",
+    collab_applies_to: "イラスト + リギングの料金に適用されます",
+    collab_clear_all: "すべて解除",
+    collab_original_price: "割引前の価格",
+    collab_discounted_price: "割引後の価格",
+
+    models_title: "モデル販売",
+    models_subtitle: "すぐに使えるLive2Dモデルを販売しています。",
+    models_empty: "現在販売中のモデルはありません。",
+    model_status_on_sale: "販売中",
+    model_status_sold_out: "完売",
+    model_back_to_list: "← 一覧へ戻る",
+    model_description: "モデル紹介",
+    model_included_files: "同梱ファイル",
+    model_included_elements: "含まれる要素",
+    model_terms: "利用規約",
+    model_inquiry: "購入のお問い合わせ",
+    model_sold_out_note:
+      "このモデルは完売のため、購入のお問い合わせは受け付けておりません。",
+    model_gallery_aria: "モデル画像",
+    model_video_title: "モデル紹介動画",
+    modal_close: "閉じる",
+    model_copy_hint: "クリックでメールアドレスをコピーします",
+    model_copied: "コピーしました",
   },
 };
 
@@ -259,4 +384,29 @@ export function formatAttachmentAlt(locale: Language, n: number): string {
   if (locale === "en") return `Attached image ${n}`;
   const m = getPageMessages(locale);
   return `${m.attached_images_label} ${n}`;
+}
+
+// 모델 이미지 alt / 썸네일 버튼 aria.
+//   KO: "모모 이미지 1" / "이미지 1 보기"
+//   EN: "Momo image 1" / "Show image 1"
+//   JP: "モモ 画像1" / "画像1を表示"
+export function formatModelImageAlt(
+  locale: Language,
+  name: string,
+  n: number,
+): string {
+  if (locale === "en") return `${name} image ${n}`;
+  if (locale === "jp") return `${name} 画像${n}`;
+  return `${name} 이미지 ${n}`;
+}
+
+// 요약 줄의 할인 내용. 예) KO "10% + ₩100,000 할인" / EN "10% + $70 off" / JP "10% + ¥10,000 割引"
+export function formatCollabDiscountText(
+  locale: Language,
+  parts: string[],
+): string {
+  const joined = parts.join(" + ");
+  if (locale === "en") return `${joined} off`;
+  if (locale === "jp") return `${joined} 割引`;
+  return `${joined} 할인`;
 }

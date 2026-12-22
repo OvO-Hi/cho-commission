@@ -50,7 +50,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   font-family: inherit;
   color: #7fbf5f;
   z-index: 40;
@@ -111,7 +111,7 @@
   font-weight: 600;
   font-family: inherit;
   font-size: 0.95rem;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   z-index: 40;
   opacity: 0;
   transition:
@@ -252,7 +252,7 @@ a {
 
 .lang-trigger {
   list-style: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   /* 버튼을 텍스트 링크처럼 보이게 하기 위해
      border/background/shadow를 제거하고 텍스트 스타일만 남깁니다. */
   border: none;
@@ -322,7 +322,7 @@ a {
   font-family: inherit;
   font-size: 13px;
   color: #555;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: background 0.12s ease, color 0.12s ease;
 }
 
@@ -548,6 +548,39 @@ a {
   font-size: 0.7rem;
   font-weight: 300;
   color: #bbb;
+}
+
+/* 메인 하단 맨 아래 제작자 표기. 포트폴리오 사이트 푸터의 .site-credit 과 같은 값
+   (11px, 연한 회색 #aaa 의 60% 투명도, 마우스를 올리거나 포커스하면 100%). 다른 요소보다 눈에 띄지 않게. */
+.site-credit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 12px;
+  margin: 10px 0 0;
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: #aaa;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.site-credit:hover,
+.site-credit:focus-within {
+  opacity: 1;
+}
+
+.site-credit a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+.site-credit a:hover,
+.site-credit a:focus-visible {
+  text-decoration: underline;
 }
 
 /* 반응형: 글자/로고는 base 의 clamp() 가 자동 처리.
@@ -1230,7 +1263,7 @@ a {
   gap: 0;
   padding: 8px 16px;
   border-radius: 12px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: background 0.2s ease;
 }
 
@@ -1533,6 +1566,19 @@ a {
     transform 0.15s ease;
 }
 
+/* 샘플 페이지 하단 포트폴리오 이동 버튼: 샘플 목록과 페이지 끝 사이 여백을 두고 가운데 정렬 */
+.sample-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+  padding-bottom: 24px;
+}
+
+.sample-more-btn {
+  justify-content: center;
+  text-align: center;
+}
+
 .l2d-sample-btn:hover {
   background: var(--yellow-accent);
   box-shadow: 0 0 0 4px rgba(255, 233, 137, 0.35);
@@ -1596,7 +1642,7 @@ a {
     transform 0.15s ease,
     background 0.2s ease,
     border-color 0.2s ease;
-  cursor: default;
+  cursor: var(--cursor-default, default);
 }
 
 .l2d-slot:hover {
@@ -1753,7 +1799,7 @@ a {
   border-radius: 10px;
   font-size: 0.88rem;
   color: var(--text-main);
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
@@ -1802,7 +1848,7 @@ a {
   border-radius: 8px;
   font-size: 0.85rem;
   color: #555;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   align-self: flex-start;
   transition:
     border-color 0.15s ease,
@@ -1820,7 +1866,7 @@ a {
 
 .l2d-form-image-btn-disabled {
   opacity: 0.45;
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
 }
 
 .l2d-form-image-btn-disabled:hover {
@@ -1869,7 +1915,7 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: background 0.15s ease;
 }
 
@@ -1891,7 +1937,7 @@ a {
   border-radius: 12px;
   font-size: 0.95rem;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition:
     background 0.15s ease,
     transform 0.1s ease,
@@ -1907,7 +1953,7 @@ a {
 }
 
 .l2d-form-submit:disabled {
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
   opacity: 0.6;
 }
 
@@ -2243,7 +2289,7 @@ a {
   right: 24px;
   background: transparent;
   border: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   padding: 6px 10px;
   z-index: 30;
   font-size: 1.5rem;
@@ -2291,7 +2337,7 @@ a {
   border-radius: 8px;
   color: #999;
   font-size: 1rem;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2351,6 +2397,53 @@ a {
   box-shadow: 0 0 0 3px rgba(158, 225, 122, 0.18);
 }
 
+/* 어드민 공용 드롭다운 (components/admin/AdminSelect.tsx).
+   기본 화살표는 브라우저마다 위치가 달라 appearance: none 으로 없애고 아이콘을 직접 얹는다.
+   화살표는 오른쪽 테두리에서 13px 안쪽, 글자와 화살표 사이도 띄우도록 오른쪽 padding 을 넉넉히 둔다.
+   포커스 표시는 .admin-form-input:focus 그대로. */
+.admin-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.admin-select-input {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 100%;
+  padding-right: 42px;
+  /* 입력칸, admin-action-btn 과 같은 줄 높이 (select 는 기본값이 달라 직접 지정) */
+  line-height: 1.5;
+  cursor: var(--cursor-pointer, pointer);
+}
+
+.admin-select-input::-ms-expand {
+  display: none;
+}
+
+.admin-select-arrow {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  transform: translateY(-50%);
+  color: #888;
+  pointer-events: none;
+}
+
+.admin-select-input:disabled {
+  cursor: var(--cursor-not-allowed, not-allowed);
+  opacity: 0.6;
+}
+
+/* 목록 줄 안의 작은 크기: 옆의 .admin-action-btn 과 padding, 글자 크기를 맞춰 높이를 같게 한다.
+   모서리(8px)와 테두리(#e0e0e0)는 .admin-form-input 과 버튼이 이미 같다. */
+.admin-select-compact .admin-select-input {
+  padding: 10px 40px 10px 14px;
+  font-size: 0.88rem;
+}
+
 /* 비밀번호 input + 눈 토글 버튼: input 우측 끝에 absolute 로 얹는다. */
 .admin-form-password-wrapper {
   position: relative;
@@ -2374,7 +2467,7 @@ a {
   border: none;
   border-radius: 6px;
   color: #888;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: color 0.15s ease, background 0.15s ease;
 }
 
@@ -2404,7 +2497,7 @@ a {
   border-radius: 10px;
   font-size: 0.95rem;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition:
     background 0.15s ease,
     opacity 0.15s ease;
@@ -2415,7 +2508,7 @@ a {
 }
 
 .admin-form-submit:disabled {
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
   opacity: 0.6;
 }
 
@@ -2476,7 +2569,7 @@ a {
   color: var(--text-main);
   font-family: inherit;
   font-size: 0.9rem;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   text-align: left;
   transition: background 0.15s ease;
 }
@@ -2512,7 +2605,7 @@ a {
   color: #666;
   font-family: inherit;
   font-size: 0.88rem;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition:
     background 0.15s ease,
     color 0.15s ease,
@@ -2526,7 +2619,7 @@ a {
 
 .admin-logout:disabled {
   opacity: 0.6;
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
 }
 
 .admin-main {
@@ -2628,7 +2721,7 @@ a {
     backdrop-filter: blur(6px);
     color: var(--text-main);
     font-size: 18px;
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   }
 
@@ -2700,7 +2793,7 @@ a {
   font-family: inherit;
   font-size: 0.85rem;
   color: #777;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition:
     background 0.15s ease,
     color 0.15s ease,
@@ -2763,7 +2856,7 @@ a {
 }
 
 .admin-commissions-row {
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: background 0.12s ease;
 }
 
@@ -2978,7 +3071,7 @@ a {
   font-family: inherit;
   font-size: 0.88rem;
   color: var(--text-main);
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
@@ -2992,7 +3085,7 @@ a {
 
 .admin-action-btn:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
 }
 
 .admin-action-btn-primary {
@@ -3256,7 +3349,7 @@ a {
 }
 
 .admin-slot-wrap button.l2d-slot {
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   padding: 0;
   font-family: inherit;
 }
@@ -3274,7 +3367,7 @@ a {
   font-size: 0.62rem;
   line-height: 1;
   border: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3296,7 +3389,7 @@ a {
 }
 
 .admin-slot-remove:disabled {
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
   opacity: 0; /* 비활성 상태에선 노출도 비활성 */
 }
 
@@ -3310,7 +3403,7 @@ a {
   font-size: 1.6rem;
   line-height: 1;
   color: #999;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   font-family: inherit;
   transition:
     border-color 0.15s ease,
@@ -3326,7 +3419,7 @@ a {
 
 .admin-slot-add:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
 }
 
 /* 신청 받기 토글 */
@@ -3346,12 +3439,12 @@ a {
   background: transparent;
   border: none;
   padding: 0;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   font-family: inherit;
 }
 
 .admin-toggle:disabled {
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
   opacity: 0.6;
 }
 
@@ -3463,7 +3556,7 @@ a {
   border-radius: 6px;
   font-size: 0.78rem;
   font-family: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   opacity: 0;
   transition:
     opacity 0.15s ease,
@@ -3541,7 +3634,7 @@ a {
   font-family: inherit;
   font-size: 0.85rem;
   color: #555;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition:
     border-color 0.15s ease,
     color 0.15s ease,
@@ -3732,7 +3825,7 @@ a {
 .admin-copyright-check {
   width: 18px;
   height: 18px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   accent-color: var(--mint-point);
 }
 
@@ -3752,7 +3845,7 @@ a {
   font-family: inherit;
   font-size: 0.85rem;
   color: #666;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
@@ -3822,7 +3915,7 @@ a {
   border: none;
   border-radius: 4px;
   color: #999;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   font-size: 0.85rem;
   line-height: 1;
   padding: 0;
@@ -3851,7 +3944,7 @@ a {
   font-family: inherit;
   font-size: 0.78rem;
   color: #666;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   white-space: nowrap;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
@@ -3944,7 +4037,7 @@ a {
   gap: 4px;
   font-size: 0.85rem;
   color: #888;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   user-select: none;
 }
 
@@ -3961,7 +4054,7 @@ a {
   font-family: inherit;
   font-size: 0.85rem;
   color: #666;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
@@ -4035,7 +4128,7 @@ a {
   font-family: inherit;
   font-size: 0.78rem;
   color: #666;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   white-space: nowrap;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
@@ -4122,7 +4215,7 @@ a {
   font-family: inherit;
   font-size: 0.78rem;
   color: #666;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition:
     border-color 0.15s ease,
     color 0.15s ease,
@@ -4273,7 +4366,7 @@ a {
   font-family: inherit;
   font-size: 0.88rem;
   color: #777;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -4384,7 +4477,7 @@ a {
   border: none;
   color: #bbb;
   font-size: 0.85rem;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -4441,7 +4534,7 @@ a {
   height: 28px;
   padding: 0 6px;
   border-radius: 5px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   font-family: inherit;
   font-size: 0.82rem;
   color: #555;
@@ -4610,7 +4703,7 @@ a {
   color: #fff;
   font-size: 0.7rem;
   border: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4704,7 +4797,7 @@ a {
   font-family: inherit;
   font-size: 0.82rem;
   color: #666;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
@@ -4717,7 +4810,7 @@ a {
 .admin-block-image-add-disabled,
 .admin-block-image-add:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
 }
 
 /* 블록 추가 버튼 + 드롭다운 */
@@ -4735,7 +4828,7 @@ a {
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 500;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: background 0.15s ease, opacity 0.15s ease;
 }
 
@@ -4745,7 +4838,7 @@ a {
 
 .admin-samples-add-btn:disabled {
   opacity: 0.6;
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
 }
 
 .admin-samples-add-menu {
@@ -4773,7 +4866,7 @@ a {
   font-family: inherit;
   font-size: 0.88rem;
   color: var(--text-main);
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   transition: background 0.15s ease;
 }
 
@@ -4842,7 +4935,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--text-main);
@@ -4852,13 +4945,13 @@ a {
 .admin-settings-toggle-input {
   width: 18px;
   height: 18px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   accent-color: var(--mint-point);
   flex-shrink: 0;
 }
 
 .admin-settings-toggle-input:disabled {
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
   opacity: 0.6;
 }
 
@@ -4977,7 +5070,7 @@ a {
   gap: 10px;
   margin-top: 4px;
   padding: 8px 4px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   user-select: none;
   font-size: 0.92rem;
   font-weight: 500;
@@ -4987,7 +5080,7 @@ a {
 .notice-gate-check input[type="checkbox"] {
   width: 22px;
   height: 22px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   accent-color: var(--mint-point);
   flex-shrink: 0;
 }
@@ -5154,7 +5247,7 @@ a {
   font-family: inherit;
   font-size: 0.88rem;
   font-weight: 500;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   border: 1px solid #e0e0e0;
   background: #fff;
   color: var(--text-main);
@@ -5189,7 +5282,7 @@ a {
 
 .admin-nav-guard-btn:disabled {
   opacity: 0.55;
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
 }
 
 /* ─────────────────────────────────────────────────────────────────────
@@ -5249,7 +5342,7 @@ a {
   font-family: inherit;
   font-size: 0.88rem;
   font-weight: 500;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   border: 1px solid #e0e0e0;
   background: #fff;
   color: var(--text-main);
@@ -5273,5 +5366,1814 @@ a {
 
 .admin-confirm-modal-btn:disabled {
   opacity: 0.55;
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed, not-allowed);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2026-12 추가: 상단 메뉴 줄바꿈, 협업 작가 코너, 모델 판매
+   카드 질감은 .l2d-card, 가격 색은 #ff8fb1, 포인트는 --mint-point / --yellow-accent 재사용.
+   ───────────────────────────────────────────────────────────── */
+
+/* 메뉴가 5개로 늘고 "모델 판매" 처럼 띄어쓰기 있는 라벨이 생겨,
+   항목 안에서는 줄바꿈하지 않고 공간이 모자라면 항목 단위로 다음 줄로 넘긴다. */
+.left-nav {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.left-nav a {
+  white-space: nowrap;
+}
+
+/* ─── 협업 작가 코너 ─── */
+.collab-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.collab-sub {
+  margin: 0;
+  padding-left: 4px;
+  font-size: 0.9rem;
+  color: #888;
+}
+
+.collab-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* 선택 시 테두리 대신 inset 링을 써서 카드 크기가 변하지 않게. */
+  box-shadow:
+    0 6px 24px rgba(58, 58, 58, 0.06),
+    inset 0 0 0 2px transparent;
+  transition: box-shadow 0.2s ease;
+}
+
+.collab-card.is-selected {
+  box-shadow:
+    0 6px 24px rgba(58, 58, 58, 0.06),
+    inset 0 0 0 2px var(--mint-point);
+}
+
+.collab-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.collab-category {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #7fbf5f;
+}
+
+.collab-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 7px 14px 7px 10px;
+  border: 1.5px solid rgba(158, 225, 122, 0.6);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: var(--cursor-pointer, pointer);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.collab-check:hover {
+  background: rgba(158, 225, 122, 0.12);
+}
+
+.collab-check:focus-visible,
+.collab-summary-clear:focus-visible,
+.model-card:focus-visible {
+  outline: 2px solid var(--mint-point);
+  outline-offset: 2px;
+}
+
+.collab-check-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(158, 225, 122, 0.8);
+  background: #fff;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.collab-check.is-selected {
+  background: rgba(158, 225, 122, 0.16);
+  border-color: var(--mint-point);
+}
+
+.collab-check.is-selected .collab-check-box {
+  background: var(--mint-point);
+  border-color: var(--mint-point);
+}
+
+.collab-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.collab-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #555;
+  /* 설명 길이가 달라도 할인 박스와 링크가 카드 하단에 맞춰지도록. */
+  flex-grow: 1;
+}
+
+.collab-discount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(255, 233, 137, 0.28);
+}
+
+.collab-discount-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #666;
+}
+
+.collab-discount-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #ff8fb1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.collab-link {
+  align-self: flex-start;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #888;
+  transition: color 0.2s ease;
+}
+
+.collab-link:hover {
+  color: var(--mint-point);
+}
+
+/* 가격표 상단 "협업 할인 적용 중" 요약 */
+.collab-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: rgba(230, 254, 216, 0.85);
+  border: 1px solid rgba(158, 225, 122, 0.5);
+}
+
+.collab-summary-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 0.9rem;
+}
+
+.collab-summary-label {
+  font-weight: 600;
+  color: #6aa94b;
+}
+
+.collab-summary-text {
+  color: var(--text-main);
+}
+
+.collab-summary-amount {
+  margin-left: 8px;
+  font-weight: 700;
+  color: #ff8fb1;
+}
+
+.collab-summary-note {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.collab-summary-clear {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border: 1px solid rgba(58, 58, 58, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #666;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: var(--cursor-pointer, pointer);
+  transition: background 0.15s ease;
+}
+
+.collab-summary-clear:hover {
+  background: #fff;
+  color: var(--text-main);
+}
+
+/* 할인 적용된 가격: 원가 취소선(작게, 회색) + 할인가(기존 핑크 amount 그대로) */
+.collab-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.collab-price-original {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #aaa;
+}
+
+@media (max-width: 720px) {
+  .collab-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .collab-discount-value {
+    font-size: 1.4rem;
+  }
+}
+
+/* ─── 모델 판매: 목록 ─── */
+.model-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.model-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6px 24px rgba(58, 58, 58, 0.06);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.model-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(58, 58, 58, 0.1);
+}
+
+.model-thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--soft-pink);
+}
+
+.model-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.2s ease;
+}
+
+.model-card.is-sold-out .model-thumb-img {
+  filter: brightness(0.62) saturate(0.7);
+}
+
+.model-thumb-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+
+.model-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 18px;
+}
+
+.model-card-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.model-card-price {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ff8fb1;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-card.is-sold-out .model-card-price {
+  color: #aaa;
+}
+
+.model-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.model-badge-on-sale {
+  background: rgba(255, 255, 255, 0.92);
+  color: #6aa94b;
+  border: 1px solid rgba(158, 225, 122, 0.7);
+}
+
+/* 판매완료는 어두운 썸네일 위에서도 눈에 띄게 진한 배경 + 흰 글자. */
+.model-badge-sold-out {
+  background: #3a3a3a;
+  color: #fff;
+  border: 1px solid #3a3a3a;
+}
+
+/* ─── 모델 판매: 상세 ─── */
+.model-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.model-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.model-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 4px 16px rgba(58, 58, 58, 0.08);
+}
+
+.model-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* 상세 이미지: 원본 비율 그대로 세로 나열 (너비 100%, 높이 자동). 모서리와 간격은 예전 큰 이미지와 같게. */
+.model-gallery-item {
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6px 24px rgba(58, 58, 58, 0.06);
+  /* 불러오기 전 자리 칸. 불러오면 aspect-ratio 를 풀어 이미지 높이를 그대로 따른다. */
+  aspect-ratio: 4 / 5;
+}
+
+.model-gallery-item.is-loaded {
+  aspect-ratio: auto;
+  background: transparent;
+}
+
+.model-gallery-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.model-gallery-item.is-loaded img {
+  opacity: 1;
+}
+
+.model-info {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.model-info-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(58, 58, 58, 0.06);
+}
+
+.model-info-name {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.model-info-price {
+  font-size: 1.6rem;
+}
+
+.model-info-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.model-info-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.model-info-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: #555;
+  white-space: pre-line;
+}
+
+.model-info-list {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #555;
+}
+
+.model-info-list li::marker {
+  color: var(--mint-point);
+}
+
+/* 모델 상세 하단 이용 규약 공통 블록. 카드/목록/표는 notice-* 클래스를 그대로 쓰고 소제목만 추가 */
+.model-terms-section {
+  gap: 20px;
+}
+
+.model-terms-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.model-terms-subtitle {
+  margin: 0;
+  padding-left: 4px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.model-inquiry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.model-inquiry-btn {
+  width: 100%;
+  font-family: inherit;
+}
+
+.model-inquiry-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #888;
+  text-align: center;
+}
+
+.model-back-link {
+  align-self: center;
+  font-size: 0.86rem;
+  color: #888;
+  transition: color 0.2s ease;
+}
+
+.model-back-link:hover {
+  color: var(--mint-point);
+}
+
+/* 구매 문의 모달: 어드민 로그인 모달의 overlay/card/close 를 재사용하고 내용만 추가 */
+.model-modal {
+  max-width: 440px;
+}
+
+.model-modal-title {
+  margin-bottom: 14px;
+}
+
+.model-modal-body {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: #555;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.model-modal-contact-heading {
+  margin: 18px 0 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #7fbf5f;
+}
+
+.model-modal-closing {
+  margin: 18px 0 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-main);
+  text-align: center;
+}
+
+.model-modal-contacts {
+  list-style: none;
+  margin: 0;
+  /* 아래쪽은 메일 주소 밑에 확보한 안내 줄(.model-copy-status) 이 여백 역할을 해서 padding 을 줄인다. */
+  padding: 16px 18px 6px;
+  border-radius: 12px;
+  background: rgba(230, 254, 216, 0.6);
+  /* 데스크톱: 라벨 칸은 가장 긴 라벨 폭(max-content)만큼, 값은 나머지. li 는 subgrid 로 같은 열을 쓴다. */
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 10px;
+  font-size: 0.9rem;
+}
+
+.model-modal-contacts li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+
+.model-modal-contact-label {
+  /* 값(0.9rem) 첫 줄과 세로 가운데를 맞춘다. */
+  line-height: 1.6rem;
+  font-size: 0.8rem;
+  color: #888;
+  white-space: nowrap;
+}
+
+.model-modal-contact-value {
+  min-width: 0;
+  line-height: 1.6rem;
+}
+
+.model-modal-contacts a {
+  color: var(--text-main);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.model-modal-contacts a:hover {
+  color: #6aa94b;
+  text-decoration: underline;
+}
+
+@media (max-width: 1024px) {
+  .model-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 880px) {
+  .model-detail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .model-grid {
+    gap: 12px;
+  }
+
+  .model-card {
+    border-radius: 14px;
+  }
+
+  .model-card-body {
+    padding: 10px 12px 14px;
+  }
+
+  .model-card-name,
+  .model-card-price {
+    font-size: 0.9rem;
+  }
+
+  .model-info-name {
+    font-size: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-card,
+  .model-card:hover {
+    transition: none;
+    transform: none;
+  }
+
+  .model-gallery-item img {
+    transition: none;
+  }
+}
+
+/* 구매 문의 모달: 메일 주소 클릭 복사 */
+.model-copy {
+  /* 주소 버튼 아래에 "복사되었습니다" 줄을 항상 확보해 둬서, 안내가 나타날 때 박스 높이가 바뀌지 않는다. */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.model-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: var(--cursor-pointer, pointer);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.model-copy-btn:hover {
+  background: rgba(158, 225, 122, 0.18);
+  color: #6aa94b;
+}
+
+.model-copy-btn:focus-visible {
+  outline: 2px solid var(--mint-point);
+  outline-offset: 2px;
+}
+
+/* clipboard 를 못 쓸 때 코드로 선택한 주소가 보이도록 버튼 안 텍스트도 선택 가능하게. */
+.model-copy-text {
+  /* 주소는 항상 한 줄. 설정값이 아주 긴 주소로 바뀌어 칸을 넘을 때만 말줄임 (복사는 전체 주소). */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.model-copy-icon {
+  flex-shrink: 0;
+  color: #9a9a9a;
+}
+
+.model-copy-btn:hover .model-copy-icon {
+  color: #6aa94b;
+}
+
+.model-copy-status {
+  min-height: 1.1rem;
+  font-size: 0.78rem;
+  line-height: 1.1rem;
+  font-weight: 600;
+  color: #6aa94b;
+}
+
+/* 모바일(sm 미만): 항목마다 라벨 위, 값 아래로 쌓는다. */
+@media (max-width: 639.98px) {
+  .model-modal.admin-modal-card {
+    padding: 28px 22px;
+  }
+
+  .model-modal-contacts {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 14px;
+    padding: 14px 16px 4px;
+  }
+
+  .model-modal-contacts li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
+  .model-modal-contact-label {
+    line-height: 1.3;
+    font-size: 0.75rem;
+    color: #999;
+  }
+
+  .model-modal-contact-colon {
+    display: none;
+  }
+}
+
+/* ─── 커스텀 마우스 커서 (2026-12) ───
+   커서 이미지는 CSS 변수(--cursor-default / --cursor-pointer / --cursor-text / --cursor-not-allowed)
+   이고, components/CustomCursor.tsx 가 공개 페이지에서만 html[data-custom-cursor] 와 변수를 넣고
+   프레임마다 변수 값을 바꾼다. 변수 값은 `url(...) hotspotX hotspotY, 대체값` 형태.
+   /admin 이하와 터치 기기에서는 속성과 변수가 없어서, 기존 규칙의 var(..., 원래 키워드) 대체값이 그대로 쓰인다.
+   마우스 기기 조건은 JS 와 CSS 양쪽에서 확인한다. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-custom-cursor] {
+    cursor: var(--cursor-default, auto);
+  }
+
+  /* 브라우저 기본값(링크)과 Tailwind preflight(button) 로 pointer 이던 요소.
+     특이도를 낮게 둬서 cursor 를 직접 지정한 클래스 규칙이 계속 이긴다. */
+  :where(html[data-custom-cursor]) :where(a[href]),
+  :where(html[data-custom-cursor]) button {
+    cursor: var(--cursor-pointer, pointer);
+  }
+
+  :where(html[data-custom-cursor])
+    :where(
+      textarea,
+      input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="button"],
+          [type="submit"],
+          [type="reset"],
+          [type="file"],
+          [type="range"],
+          [type="color"],
+          [type="image"],
+          [type="hidden"]
+        ),
+      [contenteditable]:not([contenteditable="false"])
+    ) {
+    cursor: var(--cursor-text, text);
+  }
+
+  /* 비활성 요소. pointer 를 지정한 클래스 규칙보다 우선하도록 특이도를 올린다. */
+  html[data-custom-cursor] :disabled,
+  html[data-custom-cursor] [aria-disabled="true"] {
+    cursor: var(--cursor-not-allowed, not-allowed);
+  }
+}
+
+/* ─── 어드민: 협업 작가 / 모델 판매 관리 (2026-12) ─── */
+
+/* 사이드바 묶음 메뉴 (모델 판매 관리) */
+.admin-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 2px;
+}
+
+.admin-nav-group-label {
+  padding: 8px 16px 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #999;
+}
+
+.admin-nav-item-sub {
+  padding-left: 28px;
+  font-size: 0.86rem;
+}
+
+/* 협업 작가 카드 */
+.admin-collab-note {
+  margin: 0 0 16px;
+  font-size: 0.82rem;
+  color: #888;
+}
+
+.admin-collab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.admin-collab-card {
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  padding: 14px 16px 16px;
+  background: #fff;
+}
+
+.admin-collab-card.is-dirty {
+  border-color: var(--mint-point);
+}
+
+.admin-collab-card.is-hidden {
+  background: #fafafa;
+}
+
+/* 비공개: 내용만 살짝 흐리게. 머리줄(토글, 삭제) 은 그대로 또렷하게 둬서 바로 다시 켤 수 있게. */
+.admin-collab-card.is-hidden .admin-collab-grid,
+.admin-collab-card.is-hidden .admin-collab-card-title {
+  opacity: 0.5;
+}
+
+.admin-collab-card.is-hidden .admin-collab-grid:focus-within {
+  opacity: 1;
+}
+
+.admin-collab-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.admin-collab-card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-collab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.admin-collab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.admin-collab-field-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-collab-discount {
+  border: none;
+  padding: 0;
+}
+
+.admin-collab-discount-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-collab-type {
+  min-width: 140px;
+}
+
+.admin-collab-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.admin-collab-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.admin-collab-amount input {
+  width: 120px;
+}
+
+.admin-collab-amount-lang {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #999;
+}
+
+/* 모델 목록 */
+.admin-models-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.admin-models-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-models-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.admin-models-row.is-hidden {
+  background: #fafafa;
+}
+
+.admin-models-row.is-hidden .admin-models-thumb,
+.admin-models-row.is-hidden .admin-models-info {
+  opacity: 0.5;
+}
+
+.admin-models-thumb {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f3f3f3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  color: #aaa;
+}
+
+.admin-models-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-models-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-models-name {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-models-name:hover {
+  text-decoration: underline;
+}
+
+.admin-models-price {
+  font-size: 0.85rem;
+  color: #ff8fb1;
+  font-weight: 600;
+}
+
+.admin-models-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 12px;
+}
+
+.admin-models-status {
+  min-width: 112px;
+}
+
+/* 모델 편집 */
+.admin-model-back {
+  align-self: flex-start;
+  margin-bottom: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.admin-model-back:hover {
+  color: var(--text-main);
+}
+
+.admin-model-slug {
+  margin: -8px 0 12px;
+}
+
+@media (max-width: 720px) {
+  .admin-collab-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-collab-amount input {
+    width: 100px;
+  }
+
+  .admin-models-row {
+    flex-wrap: wrap;
+  }
+
+  .admin-models-info {
+    flex-basis: calc(100% - 120px);
+  }
+
+  .admin-models-controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* Live2D 신청서: 협업 할인 선택 내역 (선택 pill 과 같은 모양 + 해제 버튼) */
+.l2d-form-collab-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.l2d-form-collab-item {
+  gap: 8px;
+  cursor: default;
+}
+
+.l2d-form-collab-item:hover {
+  border-color: var(--mint-point);
+}
+
+.l2d-form-collab-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.06);
+  font-family: inherit;
+  font-size: 0.7rem;
+  color: #666;
+  cursor: var(--cursor-pointer, pointer);
+}
+
+.l2d-form-collab-remove:hover {
+  background: rgba(0, 0, 0, 0.12);
+  color: var(--text-main);
+}
+
+/* 어드민 항목 머리줄: 공개 토글과 삭제 버튼 (협업 작가, 모델). 둘이 붙어 보이지 않게 간격과 구분선. */
+.admin-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.admin-publish-toggle .admin-toggle-label {
+  min-width: 3.2em;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+.admin-item-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+  padding: 0;
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  background: #fff;
+  color: #999;
+  cursor: var(--cursor-pointer, pointer);
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-item-delete:hover,
+.admin-item-delete:focus-visible {
+  color: #dc2626;
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+
+.admin-item-delete:disabled {
+  cursor: var(--cursor-not-allowed, not-allowed);
+  opacity: 0.5;
+}
+
+/* 모델 목록 한 줄: 수정 버튼과 삭제 버튼 사이도 띄운다 */
+.admin-models-controls .admin-item-delete {
+  margin-left: 8px;
+}
+
+
+/* ─── 어드민: 모델 등록/수정 화면 (구역 카드 + 하단 작업 바) ─── */
+.admin-model-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 920px;
+}
+
+.admin-edit-head {
+  min-height: 0;
+  padding-bottom: 20px;
+}
+
+.admin-edit-head .admin-notices-toolbar {
+  margin-bottom: 0;
+}
+
+.admin-edit-head .admin-model-slug {
+  margin: 6px 0 0;
+}
+
+.admin-edit-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: 0 4px 16px rgba(58, 58, 58, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.admin-edit-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.admin-edit-card-title label {
+  cursor: inherit;
+}
+
+.admin-edit-card .admin-settings-hint {
+  margin: -6px 0 0;
+}
+
+.admin-edit-card .admin-settings-field {
+  margin: 0;
+}
+
+.admin-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+}
+
+.admin-edit-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.admin-required,
+.admin-optional {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.admin-required {
+  background: #fff1f4;
+  color: #e0587e;
+}
+
+.admin-optional {
+  background: #f3f3f3;
+  color: #999;
+}
+
+.admin-form-input.is-invalid,
+.admin-price-input.is-invalid .admin-form-input {
+  border-color: #e0587e;
+  box-shadow: 0 0 0 3px rgba(224, 88, 126, 0.12);
+}
+
+.admin-field-error,
+.admin-field-warn {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+}
+
+.admin-field-error {
+  color: #d23f68;
+}
+
+.admin-field-warn {
+  color: #b98a12;
+}
+
+/* 붙은 선택 버튼 (판매중 / 판매완료, 미리보기 언어와 폭) */
+.admin-segment {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f2f2f2;
+  gap: 2px;
+}
+
+.admin-segment-btn {
+  padding: 7px 16px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.86rem;
+  color: #777;
+  cursor: var(--cursor-pointer, pointer);
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-segment-btn:hover {
+  color: var(--text-main);
+}
+
+.admin-segment-btn.is-active {
+  background: #fff;
+  color: var(--text-main);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.admin-segment-btn:disabled {
+  cursor: var(--cursor-not-allowed, not-allowed);
+  opacity: 0.6;
+}
+
+/* 가격: 통화 기호가 붙은 칸 3개 한 줄 */
+.admin-price-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-price-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-price-input {
+  position: relative;
+  display: block;
+}
+
+.admin-price-symbol {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  color: #999;
+  pointer-events: none;
+}
+
+.admin-price-input .admin-form-input {
+  width: 100%;
+  padding-left: 30px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 항목 목록 편집기 (포함 파일, 포함 요소) */
+.admin-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-lines-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-lines-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+}
+
+.admin-lines-row .admin-form-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-lines-row .admin-item-delete {
+  flex-shrink: 0;
+}
+
+/* 이미지 타일 (썸네일, 상세 이미지) + 끌어다 놓기 */
+.admin-model-images-field {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-image-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+  padding: 10px;
+  border: 1.5px dashed transparent;
+  border-radius: 14px;
+  margin: -10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.admin-image-tiles-single {
+  grid-template-columns: 160px;
+}
+
+.admin-image-tiles.is-dragover {
+  border-color: var(--mint-point);
+  background: rgba(158, 225, 122, 0.08);
+}
+
+.admin-image-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f3f3f3;
+  border: 1px solid #ececec;
+  touch-action: none;
+}
+
+.admin-image-tile > img,
+.admin-image-tile-drag img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-image-tile-drag {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: grab;
+}
+
+.admin-image-tile-drag:active {
+  cursor: grabbing;
+}
+
+.admin-image-tile-drag:focus-visible {
+  outline: 2px solid var(--mint-point);
+  outline-offset: -2px;
+}
+
+.admin-image-tile-index,
+.admin-image-tile-new {
+  position: absolute;
+  top: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.admin-image-tile-index {
+  left: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+
+.admin-image-tile-new {
+  right: 6px;
+  background: var(--mint-point);
+  color: #fff;
+}
+
+.admin-image-tile-actions {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  gap: 6px;
+}
+
+.admin-image-tile-actions .admin-item-delete {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.admin-image-tile-btn {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  font-family: inherit;
+  font-size: 0.78rem;
+  color: var(--text-main);
+  cursor: var(--cursor-pointer, pointer);
+}
+
+.admin-image-add {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1.5px dashed #c8c8c8;
+  border-radius: 12px;
+  background: #fafafa;
+  font-family: inherit;
+  font-size: 0.84rem;
+  color: #666;
+  cursor: var(--cursor-pointer, pointer);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.admin-image-add:hover {
+  border-color: var(--mint-point);
+  color: var(--text-main);
+  background: #fff;
+}
+
+.admin-image-add-sub {
+  font-size: 0.72rem;
+  color: #aaa;
+}
+
+.admin-yt-check {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: #777;
+}
+
+.admin-yt-check img {
+  width: 120px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #000;
+}
+
+/* 하단 고정 작업 바 (항상 보임) */
+.admin-action-bar-status {
+  font-size: 0.86rem;
+  color: #888;
+  min-width: 0;
+}
+
+.admin-action-bar-dirty {
+  font-weight: 500;
+  color: #c89a1f;
+}
+
+.admin-action-bar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ─── 어드민: 모델 미리보기 (전체 화면) ─── */
+.admin-model-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  background: #eef0ec;
+}
+
+.admin-model-preview-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 20px;
+  background: #fff8e1;
+  border-bottom: 1px solid #f0e2b0;
+}
+
+.admin-model-preview-notice {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #8a6a00;
+}
+
+.admin-model-preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-model-preview-controls .admin-segment {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.admin-model-preview-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 20px;
+  padding: 20px;
+  align-items: start;
+}
+
+.admin-model-preview-main {
+  min-width: 0;
+}
+
+.admin-model-preview-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-model-preview-side-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.admin-model-preview-side .admin-settings-hint {
+  margin: 0;
+}
+
+.admin-model-preview-card-bg {
+  min-height: 0;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+/* 미리보기 틀: 공개 컴포넌트를 iframe 문서에 그려 viewport = 프레임 폭 (components/admin/preview/PreviewFrames) */
+.admin-preview-frame {
+  position: relative;
+  /* 화면이 1280px 보다 넓으면 늘리지 않고 문서 폭 그대로 가운데 */
+  max-width: 1280px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #e2e2e2;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(58, 58, 58, 0.06);
+  background: #fff;
+}
+
+.admin-preview-canvas {
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+
+.admin-preview-iframe {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  border: 0;
+  background: #f0f7ff;
+}
+
+.admin-preview-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 34px;
+  background: #f0f7ff;
+  scrollbar-width: none;
+}
+
+.admin-preview-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-preview-scroll:focus-visible {
+  outline: 2px solid var(--mint-point);
+  outline-offset: -2px;
+}
+
+.admin-preview-phone-wrap {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.admin-preview-phone {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 10px solid #2b2b2b;
+  border-radius: 44px;
+  background: #2b2b2b;
+  box-shadow: 0 10px 30px rgba(58, 58, 58, 0.14);
+  transform-origin: 50% 0;
+}
+
+@media (max-width: 720px) {
+  .admin-edit-card {
+    padding: 18px 16px;
+  }
+
+  .admin-edit-two,
+  .admin-price-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-image-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+
+  .admin-image-tiles-single {
+    grid-template-columns: 140px;
+  }
+
+  .admin-action-bar .admin-save-bar-inner {
+    flex-wrap: wrap;
+  }
+
+  .admin-action-bar-buttons {
+    width: 100%;
+  }
+
+  .admin-action-bar-buttons .admin-action-btn {
+    flex: 1;
+    padding: 10px 8px;
+  }
+
+  .admin-model-preview-bar {
+    padding: 10px 12px;
+  }
+
+  .admin-model-preview-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .admin-model-preview-side {
+    position: static;
+  }
+
+  .admin-model-preview-card-bg {
+    max-width: 220px;
+  }
+}
+
+@media (max-width: 720px) {
+  /* 두 줄로 접힌 하단 작업 바에 마지막 카드가 가리지 않게 */
+  .admin-model-editor,
+  .admin-collab-page {
+    padding-bottom: 56px;
+  }
+}
+
+/* 협업 작가 관리: 모델 편집과 같은 구역 카드 + 하단 작업 바 */
+.admin-collab-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 920px;
+}
+
+.admin-collab-page .admin-collab-note {
+  margin: 0;
+}
+
+.admin-collab-page .admin-collab-list {
+  margin-bottom: 0;
+  gap: 16px;
+}
+
+.admin-collab-card.admin-edit-card {
+  gap: 0;
+  border: 1px solid transparent;
+}
+
+.admin-collab-card.admin-edit-card.is-dirty {
+  border-color: var(--mint-point);
+}
+
+.admin-collab-page .admin-collab-discount {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.admin-collab-amount .admin-price-input {
+  width: 150px;
+}
+
+.admin-collab-page > .admin-pricing-add-btn {
+  align-self: flex-start;
+}
+
+@media (max-width: 720px) {
+  .admin-collab-amounts {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-collab-amount .admin-price-input {
+    flex: 1;
+    width: auto;
+  }
+}
+
+/* fieldset 의 legend 는 테두리 위에 걸쳐 그려져 구분선이 글자를 지나가므로, 흐름 안으로 내린다 */
+.admin-collab-page .admin-collab-discount > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.admin-collab-page .admin-collab-discount > legend + * {
+  clear: both;
 }

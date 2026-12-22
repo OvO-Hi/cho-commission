@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import {
+  formatCollabSnapshotList,
+  parseCollabSnapshot,
+} from "@/lib/collab/snapshot";
 import { createClient } from "@/lib/supabase/client";
 import type { Commission } from "@/types/database";
 
@@ -31,6 +35,12 @@ export default function CommissionDetailModal({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Live2D 신청의 협업 할인 선택 내역. 컬럼이 없던 이전 신청, 일러스트 신청, 선택 없음이면 빈 문자열이라 줄을 숨긴다.
+  // 어드민은 한국어 화면이라 할인 표기는 ko 형식 (금액 통화는 신청 당시 언어 기준).
+  const collabText = formatCollabSnapshotList(
+    parseCollabSnapshot(commission.collab_artists),
+    "ko",
+  );
 
   // PDF 캡처 영역. 화면에는 보이지 않는 off-screen 컨테이너로,
   // 모달의 시각적 레이아웃과 분리해 PDF 출력에 최적화된 마크업을 별도로 둡니다.
@@ -331,6 +341,7 @@ export default function CommissionDetailModal({
                     APPLICATION_LABELS[commission.application_type] ?? "—"
                   }
                 />
+                {collabText && <Row label="협업 할인" value={collabText} />}
                 <Row
                   label="받은 날짜"
                   value={formatCommissionDate(commission.created_at)}
@@ -482,6 +493,7 @@ export default function CommissionDetailModal({
             label="신청 타입"
             value={APPLICATION_LABELS[commission.application_type] ?? "—"}
           />
+          {collabText && <PdfRow label="협업 할인" value={collabText} />}
           <PdfRow
             label="받은 날짜"
             value={formatCommissionDate(commission.created_at)}

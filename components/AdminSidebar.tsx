@@ -11,15 +11,26 @@ import { createClient } from "@/lib/supabase/client";
 import type { Language } from "@/types/database";
 
 type NavItem = { href: string; label: string };
+// 묶음 메뉴: 라벨(링크 아님) 아래 하위 메뉴를 들여 보여준다.
+type NavGroup = { group: string; items: NavItem[] };
 
-const NAV_ITEMS: NavItem[] = [
+const NAV_ITEMS: (NavItem | NavGroup)[] = [
   { href: "/admin/dashboard/commissions", label: "커미션 신청 관리" },
   { href: "/admin/dashboard/slots", label: "슬롯 관리" },
   { href: "/admin/dashboard/notices", label: "공지 관리" },
   { href: "/admin/dashboard/pricing", label: "가격 관리" },
+  { href: "/admin/dashboard/collab", label: "협업 작가 관리" },
   { href: "/admin/dashboard/process", label: "작업 과정" },
   { href: "/admin/dashboard/banners", label: "배너 관리" },
   { href: "/admin/dashboard/samples", label: "샘플 페이지 관리" },
+  {
+    group: "모델 판매 관리",
+    items: [
+      { href: "/admin/dashboard/sale-models", label: "모델" },
+      { href: "/admin/dashboard/model-terms", label: "이용 규약" },
+      { href: "/admin/dashboard/model-guide", label: "구매 안내 문구" },
+    ],
+  },
   { href: "/admin/dashboard/settings", label: "사이트 설정" },
 ];
 
@@ -126,6 +137,21 @@ export default function AdminSidebar({ locale }: { locale: Language }) {
     setGuard(null);
   }
 
+  function renderNavLink(item: NavItem, sub: boolean) {
+    // startsWith 로 sub-route(/admin/dashboard/commissions/123 등)도 부모 메뉴를 활성화.
+    const active = pathname.startsWith(item.href);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        className={`admin-nav-item${sub ? " admin-nav-item-sub" : ""}${active ? " admin-nav-item-active" : ""}`}
+        onClick={(e) => handleNavClick(e, item.href)}
+      >
+        <span>{item.label}</span>
+      </Link>
+    );
+  }
+
   return (
     <>
       {/* 모바일 한정 햄버거 버튼 — 데스크탑에서는 CSS 로 숨김. fixed top-left. */}
@@ -153,19 +179,16 @@ export default function AdminSidebar({ locale }: { locale: Language }) {
         </div>
 
         <nav className="admin-nav">
-          {NAV_ITEMS.map((item) => {
-            // startsWith 로 sub-route(/admin/dashboard/commissions/123 등)도 부모 메뉴를 활성화.
-            const active = pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`admin-nav-item${active ? " admin-nav-item-active" : ""}`}
-                onClick={(e) => handleNavClick(e, item.href)}
-              >
-                <span>{item.label}</span>
-              </Link>
-            );
+          {NAV_ITEMS.map((entry) => {
+            if ("group" in entry) {
+              return (
+                <div key={entry.group} className="admin-nav-group" role="group" aria-label={entry.group}>
+                  <span className="admin-nav-group-label">{entry.group}</span>
+                  {entry.items.map((item) => renderNavLink(item, true))}
+                </div>
+              );
+            }
+            return renderNavLink(entry, false);
           })}
         </nav>
 

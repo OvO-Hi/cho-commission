@@ -10,4 +10,17 @@ export const SETTING_KEYS = {
   // AI 자동 번역 글로벌 토글. 다른 키들과 달리 row-per-language 가 아니라
   // ko row 한 개만 두고 그것을 글로벌 boolean 으로 사용 (마이그레이션 003).
   aiTranslationEnabled: "ai_translation_enabled",
+  // 모델 구매 안내 모달 문구 (마이그레이션 010). 언어별 row. 어드민 "모델 판매 관리 > 구매 안내 문구".
+  // 기존 사이트 설정 화면은 자기 키만 골라 읽고 쓰므로 이 키들과 섞이지 않는다.
+  modelGuideTitle: "model_guide_title",
+  modelGuideBody1: "model_guide_body1",
+  modelGuideBody2: "model_guide_body2",
+  modelGuideClosing: "model_guide_closing",
 } as const;
+
+export const MODEL_GUIDE_KEYS = [
+  SETTING_KEYS.modelGuideTitle,
+  SETTING_KEYS.modelGuideBody1,
+  SETTING_KEYS.modelGuideBody2,
+  SETTING_KEYS.modelGuideClosing,
+] as const;
