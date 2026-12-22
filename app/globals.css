@@ -2397,6 +2397,53 @@ a {
   box-shadow: 0 0 0 3px rgba(158, 225, 122, 0.18);
 }
 
+/* 어드민 공용 드롭다운 (components/admin/AdminSelect.tsx).
+   기본 화살표는 브라우저마다 위치가 달라 appearance: none 으로 없애고 아이콘을 직접 얹는다.
+   화살표는 오른쪽 테두리에서 13px 안쪽, 글자와 화살표 사이도 띄우도록 오른쪽 padding 을 넉넉히 둔다.
+   포커스 표시는 .admin-form-input:focus 그대로. */
+.admin-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.admin-select-input {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 100%;
+  padding-right: 42px;
+  /* 입력칸, admin-action-btn 과 같은 줄 높이 (select 는 기본값이 달라 직접 지정) */
+  line-height: 1.5;
+  cursor: var(--cursor-pointer, pointer);
+}
+
+.admin-select-input::-ms-expand {
+  display: none;
+}
+
+.admin-select-arrow {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  transform: translateY(-50%);
+  color: #888;
+  pointer-events: none;
+}
+
+.admin-select-input:disabled {
+  cursor: var(--cursor-not-allowed, not-allowed);
+  opacity: 0.6;
+}
+
+/* 목록 줄 안의 작은 크기: 옆의 .admin-action-btn 과 padding, 글자 크기를 맞춰 높이를 같게 한다.
+   모서리(8px)와 테두리(#e0e0e0)는 .admin-form-input 과 버튼이 이미 같다. */
+.admin-select-compact .admin-select-input {
+  padding: 10px 40px 10px 14px;
+  font-size: 0.88rem;
+}
+
 /* 비밀번호 input + 눈 토글 버튼: input 우측 끝에 absolute 로 얹는다. */
 .admin-form-password-wrapper {
   position: relative;
@@ -6226,8 +6273,7 @@ a {
 }
 
 .admin-collab-type {
-  width: auto;
-  min-width: 120px;
+  min-width: 140px;
 }
 
 .admin-collab-amounts {
@@ -6350,7 +6396,7 @@ a {
 }
 
 .admin-models-status {
-  width: auto;
+  min-width: 112px;
 }
 
 /* 모델 편집 */

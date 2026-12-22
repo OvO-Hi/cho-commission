@@ -20,6 +20,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
+import AdminSelect from "@/components/admin/AdminSelect";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminActionBar from "@/components/admin/AdminActionBar";
 import PriceInput from "@/components/admin/models/PriceInput";
@@ -630,8 +631,8 @@ function ArtistCard({
         <fieldset className="admin-collab-field admin-collab-field-wide admin-collab-discount">
           <legend className="admin-settings-label">할인 (모든 언어 공통)</legend>
           <div className="admin-collab-discount-row">
-            <select
-              className="admin-form-input admin-collab-type"
+            <AdminSelect
+              wrapperClassName="admin-collab-type"
               value={artist.discount_type}
               aria-label="할인 방식"
               onChange={(e) =>
@@ -648,7 +649,7 @@ function ArtistCard({
             >
               <option value="percent">% 할인</option>
               <option value="fixed">금액 할인</option>
-            </select>
+            </AdminSelect>
 
             {artist.discount_type === "percent" ? (
               <label className="admin-collab-amount">

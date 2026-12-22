@@ -20,6 +20,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
+import AdminSelect from "@/components/admin/AdminSelect";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import ConfirmDeleteDialog from "@/components/admin/ConfirmDeleteDialog";
 import DeleteIconButton from "@/components/admin/DeleteIconButton";
@@ -295,15 +296,16 @@ function ModelRow({
         </span>
       </div>
       <div className="admin-models-controls">
-        <select
-          className="admin-form-input admin-models-status"
+        <AdminSelect
+          variant="compact"
+          wrapperClassName="admin-models-status"
           value={model.status}
           aria-label={`${name} 판매 상태`}
           onChange={(e) => onStatus(e.target.value as SaleModelStatus)}
         >
           <option value="on_sale">판매중</option>
           <option value="sold_out">판매완료</option>
-        </select>
+        </AdminSelect>
         <PublishToggle
           checked={model.is_published}
           onChange={onPublished}
