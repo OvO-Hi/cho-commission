@@ -12,6 +12,12 @@ import { createClient } from "@/lib/supabase/server";
 // 어드민 사이트 설정 변경이 즉시 반영되도록 캐싱 비활성화.
 export const dynamic = "force-dynamic";
 
+// 하단 제작자 표기 링크 (포트폴리오 사이트 푸터와 같은 주소).
+const CREDIT_LINKS = [
+  { label: "Crepe", href: "https://crepe.cm/ko/@Oxygenium" },
+  { label: "GitHub", href: "https://github.com/OvO-Hi" },
+] as const;
+
 // settings row 가 없거나 빈 값일 때 사용할 폴백.
 const DEFAULTS = {
   intro: "소개글 위치입니다.",
@@ -130,6 +136,15 @@ export default async function Home() {
         <div className="bottom-inner">
           <p className="bottom-title">LIVE2D | VTUBER | ILLUSTRATION</p>
           <p className="bottom-desc">{introText}</p>
+          {/* 제작자 표기: 포트폴리오 사이트 푸터 맨 아래와 같은 문구와 링크, 언어와 상관없이 영어 고정 */}
+          <p className="site-credit">
+            <span>Site by OvO</span>
+            {CREDIT_LINKS.map((link) => (
+              <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                {link.label}
+              </a>
+            ))}
+          </p>
         </div>
       </footer>
     </main>
