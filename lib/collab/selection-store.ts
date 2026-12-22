@@ -2,7 +2,7 @@
 //
 // 신청서 제출 내역도 sessionStorage 로 완료 페이지에 넘기는 기존 방식과 맞췄다.
 // 탭을 닫으면 사라지고, 같은 탭에서 페이지를 옮겨 다녀도 유지된다.
-// 2단계에서 신청서(Live2DCommissionForm) 가 readCollabSelection() 으로 읽어 기록한다.
+// 신청서(Live2DCommissionForm) 의 "협업 작가" 항목도 같은 상태(CollabSelectionProvider) 를 쓴다.
 
 export const COLLAB_SELECTION_KEY = "live2d_collab_selection";
 

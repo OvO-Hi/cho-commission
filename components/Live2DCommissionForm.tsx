@@ -3,9 +3,13 @@
 import { ChangeEvent, FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { Check } from "lucide-react";
+
 import { useCollabSelection } from "@/components/collab/CollabSelectionProvider";
+import { verifyCollabSelection } from "@/lib/collab/actions";
 import {
-  formatCollabSnapshotItem,
+  formatCollabSnapshotDiscount,
+  formatCollabSnapshotList,
   toCollabSnapshot,
 } from "@/lib/collab/snapshot";
 import type { CollabArtist } from "@/lib/collab/types";
@@ -63,7 +67,8 @@ export default function Live2DCommissionForm({
   collabArtists = [],
 }: {
   locale: Language;
-  // 할인 계산용 협업 작가 목록 (가격표와 같은 통화의 row). 선택 상태는 페이지의 CollabSelectionProvider.
+  // 신청서 "협업 작가" 항목에 보여줄 공개 작가 (등록 순서, 가격표와 같은 통화의 row).
+  // 선택 상태는 페이지의 CollabSelectionProvider 라 위쪽 카드 선택과 같은 상태다.
   collabArtists?: CollabArtist[];
 }) {
   const router = useRouter();
@@ -83,6 +88,9 @@ export default function Live2DCommissionForm({
   const [images, setImages] = useState<AttachedImage[]>([]);
   // 업로드 단계와 INSERT 단계를 구분해 버튼 라벨에 표시.
   const [uploadingImages, setUploadingImages] = useState(false);
+  // 협업 할인은 일러스트 + 리깅 신청에만 적용. "일러스트만" 이면 항목을 막고 선택은 제출하지 않는다
+  // (선택 자체는 지우지 않아 위쪽 카드와 가격표는 그대로 둔다).
+  const collabDisabled = state.application_type === "illust";
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setState((prev) => ({ ...prev, [key]: value }));
@@ -198,6 +206,21 @@ export default function Live2DCommissionForm({
       uploadedUrls = successful.map((r) => r.url);
     }
 
+    // 협업 작가: 제출 직전에 서버에서 공개 여부를 다시 확인해 남은 작가만 기록한다.
+    // 확인 자체가 실패하면(네트워크 등) 신청을 막지 않고 화면에 보이던 선택을 그대로 기록한다.
+    let collabToSave: typeof collabSnapshot = [];
+    if (!collabDisabled && selectedCollab.length > 0) {
+      try {
+        const verified = await verifyCollabSelection(
+          selectedCollab.map((a) => ({ id: a.id, language: a.language })),
+        );
+        collabToSave = verified ?? collabSnapshot;
+      } catch (err) {
+        console.error("[live2d-form] collab verify threw:", err);
+        collabToSave = collabSnapshot;
+      }
+    }
+
     const supabase = createClient();
     const payload = {
       type: "live2d" as const,
@@ -214,8 +237,8 @@ export default function Live2DCommissionForm({
       admin_label: null,
       deadline: null,
       image_urls: uploadedUrls.length > 0 ? uploadedUrls : null,
-      // 고른 협업 작가 스냅샷. 선택이 없으면 null (컬럼 기본값과 같음).
-      collab_artists: collabSnapshot.length > 0 ? collabSnapshot : null,
+      // 고른 협업 작가 스냅샷. 선택이 없거나 "일러스트만" 이면 null (컬럼 기본값과 같음).
+      collab_artists: collabToSave.length > 0 ? collabToSave : null,
     };
 
     const { error: insertError } = await supabase
@@ -407,33 +430,71 @@ export default function Live2DCommissionForm({
         )}
       </div>
 
-      {/* 협업 할인: 위 협업 작가 코너에서 고른 작가님. 고른 게 없으면 숨긴다. */}
-      {selectedCollab.length > 0 && (
-        <div className="l2d-form-group">
-          <span className="l2d-form-label">{messages.collab_label}</span>
-          <ul className="l2d-radio-row l2d-form-collab-list">
-            {selectedCollab.map((a, i) => {
-              const text = formatCollabSnapshotItem(collabSnapshot[i], locale);
+      {/* 협업 작가: 공개 작가 전원을 체크 항목으로. 위쪽 카드 선택과 같은 상태라
+          여기서 체크하면 카드와 가격표 할인도 바뀐다. 공개 작가가 없으면 숨긴다. */}
+      {collabArtists.length > 0 && (
+        <div
+          className="l2d-form-group"
+          role="group"
+          aria-labelledby="l2d-collab-label"
+          aria-describedby="l2d-collab-desc"
+          aria-disabled={collabDisabled || undefined}
+        >
+          <span id="l2d-collab-label" className="l2d-form-label">
+            {messages.collab_field_label}
+            <span className="l2d-form-optional">({messages.optional_label})</span>
+          </span>
+          <p id="l2d-collab-desc" className="l2d-form-hint">
+            {collabDisabled
+              ? messages.collab_illust_only_note
+              : messages.collab_field_desc}
+          </p>
+          <div className="l2d-radio-row">
+            {collabArtists.map((a) => {
+              const checked = collab.isSelected(a.id);
               return (
-                <li key={a.id} className="l2d-radio l2d-radio-active l2d-form-collab-item">
-                  <span>{text}</span>
-                  <button
-                    type="button"
-                    className="l2d-form-collab-remove"
-                    onClick={() => collab.toggle(a.id)}
-                    aria-label={`${a.title} ${messages.collab_remove_aria}`}
-                  >
-                    ✕
-                  </button>
-                </li>
+                <label
+                  key={a.id}
+                  className={`l2d-radio l2d-form-collab-option${checked ? " l2d-radio-active" : ""}${collabDisabled ? " l2d-form-collab-option-disabled" : ""}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={collabDisabled}
+                    onChange={() => collab.toggle(a.id)}
+                  />
+                  <span className="l2d-form-collab-box" aria-hidden="true">
+                    {checked && <Check size={12} strokeWidth={3} />}
+                  </span>
+                  <span className="l2d-form-collab-text">
+                    <span className="l2d-form-collab-title">{a.title}</span>
+                    <span className="l2d-form-collab-meta">
+                      {a.category && (
+                        <span className="l2d-form-collab-category">
+                          {a.category}
+                        </span>
+                      )}
+                      <span className="l2d-form-collab-discount">
+                        {formatCollabSnapshotDiscount(
+                          toCollabSnapshot([a])[0],
+                          locale,
+                        )}
+                      </span>
+                    </span>
+                  </span>
+                </label>
               );
             })}
-          </ul>
-          <p className="l2d-form-hint">
-            {state.application_type === "illust"
-              ? messages.collab_illust_only_note
-              : messages.collab_hint}
-          </p>
+          </div>
+          {/* 적용 결과 한 줄. 선택이 없거나 "일러스트만" 이면 비운다. */}
+          <div className="l2d-form-collab-live" aria-live="polite">
+            {!collabDisabled && collabSnapshot.length > 0 && (
+              <p className="l2d-form-collab-applied">
+                {messages.collab_applied_prefix}:{" "}
+                {formatCollabSnapshotList(collabSnapshot, locale)}
+              </p>
+            )}
+          </div>
         </div>
       )}
 
