@@ -6442,40 +6442,88 @@ a {
   }
 }
 
-/* Live2D 신청서: 협업 할인 선택 내역 (선택 pill 과 같은 모양 + 해제 버튼) */
-.l2d-form-collab-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* Live2D 신청서: 협업 작가 체크 항목. 신청서 선택 pill(l2d-radio) 모양 그대로에
+   체크 표시와 두 줄 글(이름 / 분류와 할인) 만 더한다. */
+.l2d-form-collab-option {
+  gap: 10px;
+  text-align: left;
 }
 
-.l2d-form-collab-item {
-  gap: 8px;
-  cursor: default;
+/* 숨긴 체크박스에 키보드 포커스가 오면 항목 테두리 밖에 표시 */
+.l2d-form-collab-option:has(input:focus-visible) {
+  outline: 2px solid var(--mint-point);
+  outline-offset: 2px;
 }
 
-.l2d-form-collab-item:hover {
-  border-color: var(--mint-point);
-}
-
-.l2d-form-collab-remove {
+.l2d-form-collab-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.06);
-  font-family: inherit;
-  font-size: 0.7rem;
-  color: #666;
-  cursor: var(--cursor-pointer, pointer);
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #ccc;
+  border-radius: 5px;
+  background: #fff;
+  color: #fff;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
-.l2d-form-collab-remove:hover {
-  background: rgba(0, 0, 0, 0.12);
+.l2d-radio-active .l2d-form-collab-box {
+  background: var(--mint-point);
+  border-color: var(--mint-point);
+}
+
+.l2d-form-collab-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.l2d-form-collab-title {
+  font-weight: 600;
+}
+
+.l2d-form-collab-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  font-size: 0.78rem;
+  color: #888;
+}
+
+.l2d-form-collab-discount {
+  font-weight: 600;
+  color: #ff8fb1;
+}
+
+/* "일러스트만" 신청이면 항목을 막는다. 선택 상태는 남겨 두지만 흐리게 보여 제출되지 않음을 알린다. */
+.l2d-form-collab-option-disabled {
+  opacity: 0.45;
+  cursor: var(--cursor-not-allowed, not-allowed);
+}
+
+.l2d-form-collab-option-disabled:hover {
+  border-color: #e0e0e0;
+}
+
+.l2d-form-collab-option-disabled.l2d-radio-active:hover {
+  border-color: var(--mint-point);
+}
+
+/* 적용 결과 줄의 aria-live 자리. 비어 있을 때 그룹 간격이 생기지 않게 상자를 만들지 않는다. */
+.l2d-form-collab-live {
+  display: contents;
+}
+
+.l2d-form-collab-applied {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.5;
   color: var(--text-main);
 }
 
