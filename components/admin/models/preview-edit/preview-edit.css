@@ -450,3 +450,117 @@
     border-color: rgba(106, 169, 75, 0.3);
   }
 }
+
+/* 협업 작가 미리보기: Live2D 페이지 자리 표시 (components/admin/collab/preview/Live2DPlaceholder) */
+.mpe-ghost-heading {
+  width: 140px;
+  height: 20px;
+  margin-bottom: 16px;
+}
+
+.mpe-ghost-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: none;
+}
+
+.mpe-ghost-field {
+  display: block;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(58, 58, 58, 0.06);
+}
+
+/* 협업 작가 미리보기: 할인 박스 위 "% 할인 / 금액 할인" 전환 (마우스를 올리거나 포커스하면 보인다) */
+.mpe-discount {
+  position: relative;
+}
+
+.mpe-discount-switch {
+  position: absolute;
+  /* 왼쪽 위: 오른쪽의 할인 값 수정 칸(연필) 과 겹치지 않게 */
+  top: -13px;
+  left: 12px;
+  z-index: 2;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(43, 43, 43, 0.88);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease,
+    visibility 0.15s ease;
+}
+
+.mpe-discount:hover > .mpe-discount-switch,
+.mpe-discount:focus-within > .mpe-discount-switch {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mpe-discount-switch button {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: var(--cursor-pointer, pointer);
+}
+
+.mpe-discount-switch button[aria-pressed="true"] {
+  background: #9ee17a;
+  color: #2b2b2b;
+}
+
+.mpe-discount-switch button:focus-visible {
+  outline: 2px solid #9ee17a;
+  outline-offset: 1px;
+}
+
+/* 터치 기기는 hover 가 없어 전환 버튼을 늘 보여준다 */
+@media (hover: none) {
+  .mpe-discount-switch {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* "작가님 보러가기" 잠금 영역은 원래 링크처럼 왼쪽에 붙는 크기 */
+.mpe-collab-link {
+  align-self: flex-start;
+}
+
+.mpe-collab-link .mpe-locked-hint {
+  left: 0;
+  width: max-content;
+  max-width: none;
+}
+
+.mpe-collab-link .mpe-locked:hover > .mpe-locked-hint,
+.mpe-collab-link .mpe-locked:focus-within > .mpe-locked-hint {
+  transform: translate(0, -50%);
+}
+
+/* 안내 띠의 경고 줄 (저장은 막지 않는 주의) */
+.mpe-band-line {
+  display: block;
+}
+
+.mpe-band-warn {
+  display: block;
+  color: #b4631b;
+  font-weight: 600;
+}
+
+/* 분류는 카드 윗줄 flex 안의 짧은 글이라 수정 칸 padding 때문에 줄이 꺾이지 않게 */
+.collab-category .mpe-edit {
+  max-width: none;
+  white-space: nowrap;
+}

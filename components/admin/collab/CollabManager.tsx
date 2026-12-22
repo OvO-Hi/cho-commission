@@ -27,9 +27,14 @@ import PriceInput from "@/components/admin/models/PriceInput";
 import ConfirmDeleteDialog from "@/components/admin/ConfirmDeleteDialog";
 import DeleteIconButton from "@/components/admin/DeleteIconButton";
 import PublishToggle from "@/components/admin/PublishToggle";
+import CollabPreview, {
+  type CollabTextField,
+} from "@/components/admin/collab/preview/CollabPreview";
 import { useDirtyGuard } from "@/lib/admin/useDirtyGuard";
 import { useSaveIndicator } from "@/lib/admin/useSaveIndicator";
 import { translateText } from "@/lib/i18n/translate-client";
+import type { CollabArtist } from "@/lib/collab/types";
+import type { Live2DPricing } from "@/lib/live2d/pricing";
 import { createClient } from "@/lib/supabase/client";
 import type {
   CollabArtistRow,
@@ -44,6 +49,8 @@ import type {
 //   - 할인 방식 / 링크 / 공개 / 순서: 언어 공통. 저장할 때 3행에 같이 쓴다.
 //   - 할인 값: percent 면 숫자 하나(3행 같은 값), fixed 면 언어별 금액 3칸.
 // 텍스트와 할인 입력은 하단 저장 바로 한 번에 저장, 공개 토글과 순서 변경은 즉시 저장 (가격 관리와 같은 방식).
+// 미리보기(preview/CollabPreview): 공개 Live2D 페이지의 협업 작가 코너 + 가격표를 이 화면의 상태(artists) 로 그린다.
+//   미리보기에서 고친 글, 할인 값, 할인 방식도 같은 상태라 저장 바(또는 미리보기의 저장) 로 함께 저장된다.
 
 const LANGS: Language[] = ["ko", "en", "jp"];
 const LANG_LABEL: Record<Language, string> = { ko: "KO", en: "EN", jp: "JP" };
@@ -116,10 +123,12 @@ export default function CollabManager({
   initialRows,
   locale,
   aiTranslationEnabled,
+  pricing,
 }: {
   initialRows: CollabArtistRow[];
   locale: Language;
   aiTranslationEnabled: boolean;
+  pricing: Record<Language, Live2DPricing>;
 }) {
   const router = useRouter();
   const { saveState, notifier } = useSaveIndicator();
@@ -133,6 +142,7 @@ export default function CollabManager({
   // 삭제 확인 중인 작가 (배너 관리와 같은 확인 모달).
   const [pendingDelete, setPendingDelete] = useState<Artist | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   // 서버가 refresh 로 새 props 를 주면 다시 동기화.
   useEffect(() => {
@@ -245,13 +255,14 @@ export default function CollabManager({
         const prevText = (JSON.parse(before) as [Record<Language, Draft>])[0];
         return JSON.stringify(prevText.ko) !== JSON.stringify(a.text.ko);
       });
-      if (changed.length > 0) await offerTranslation(changed);
+      if (changed.length > 0) await offerTranslation(changed, baseline);
     }
     setBusy(false);
     router.refresh();
   }
 
-  async function offerTranslation(list: Artist[]) {
+  // before: 저장 전 기준값. EN/JP 에서 직접 고친 칸(미리보기에서 그 언어로 수정 등) 은 번역으로 덮지 않는다.
+  async function offerTranslation(list: Artist[], before: Map<string, string>) {
     const proceed = window.confirm(
       `변경된 작가 ${list.length}명의 영어/일본어 번역본도 만드시겠습니까?\n\n` +
         `기존 번역본을 덮어씁니다. AI 번역 비용이 발생합니다.\n\n` +
@@ -267,14 +278,22 @@ export default function CollabManager({
       try {
         const ko = a.text.ko;
         const fields = ["category", "title", "description"] as const;
+        const prevRaw = before.get(a.key);
+        const prevText = prevRaw
+          ? (JSON.parse(prevRaw) as [Record<Language, Draft>])[0]
+          : null;
+        const handEdited = (lang: "en" | "jp", f: keyof Draft) =>
+          prevText !== null && prevText[lang][f] !== a.text[lang][f];
         const out: Record<"en" | "jp", Partial<Draft>> = { en: {}, jp: {} };
         for (const f of fields) {
           if (!ko[f].trim()) continue;
+          if (handEdited("en", f) && handEdited("jp", f)) continue;
           const r = await translateText(ko[f], ["en", "jp"], `협업 작가 ${f === "title" ? "이름" : f === "category" ? "분류" : "소개"}`);
-          out.en[f] = r.translations.en;
-          out.jp[f] = r.translations.jp;
+          if (!handEdited("en", f)) out.en[f] = r.translations.en;
+          if (!handEdited("jp", f)) out.jp[f] = r.translations.jp;
         }
         for (const lang of ["en", "jp"] as const) {
+          if (Object.keys(out[lang]).length === 0) continue;
           const { error } = await supabase
             .from("collab_artists")
             .update(out[lang])
@@ -409,6 +428,80 @@ export default function CollabManager({
     else notifier.notifySaved();
   }
 
+  // ── 미리보기 ──
+  // 공개 페이지와 같게: 공개 작가만 순서대로, 한 언어로 풀어서 (id 는 translation_key).
+  function previewArtists(lang: Language): CollabArtist[] {
+    return artists
+      .filter((a) => a.is_published)
+      .sort((x, y) => x.order_num - y.order_num)
+      .map((a) => ({
+        id: a.key,
+        category: a.text[lang].category,
+        title: a.text[lang].title,
+        description: a.text[lang].description,
+        discount_type: a.discount_type,
+        discount_value: a.discount_type === "percent" ? a.values.ko : a.values[lang],
+        link_url: a.link_url,
+        sort_order: a.order_num,
+        language: lang,
+      }));
+  }
+
+  function previewText(key: string, lang: Language, field: CollabTextField, value: string) {
+    patchArtist(key, (a) => ({
+      ...a,
+      text: { ...a.text, [lang]: { ...a.text[lang], [field]: value } },
+    }));
+  }
+
+  // percent 는 세 언어 공통 값(기존 저장 규칙), fixed 는 그 언어 금액.
+  function previewValue(key: string, lang: Language, value: number) {
+    patchArtist(key, (a) => ({
+      ...a,
+      values:
+        a.discount_type === "percent"
+          ? { ko: value, en: value, jp: value }
+          : { ...a.values, [lang]: value },
+    }));
+  }
+
+  // 할인 방식 전환. 저장된 방식으로 되돌리면 저장된 값을 다시 쓰고, 다른 방식이면 편집 화면처럼 0 부터.
+  function previewType(key: string, type: CollabDiscountType) {
+    patchArtist(key, (a) => {
+      if (a.discount_type === type) return a;
+      const savedType = (a.rows.ko ?? Object.values(a.rows)[0])?.discount_type;
+      const values =
+        savedType === type
+          ? {
+              ko: a.rows.ko?.discount_value ?? 0,
+              en: (a.rows.en ?? a.rows.ko)?.discount_value ?? 0,
+              jp: (a.rows.jp ?? a.rows.ko)?.discount_value ?? 0,
+            }
+          : { ko: 0, en: 0, jp: 0 };
+      return { ...a, discount_type: type, values };
+    });
+  }
+
+  // percent 에서 금액 할인으로 바꿨는데 다른 언어 금액이 비어 있으면 안내 띠에 경고 (저장은 막지 않는다).
+  function previewWarnings(lang: Language): string[] {
+    const out: string[] = [];
+    for (const a of artists) {
+      if (!a.is_published || a.discount_type !== "fixed") continue;
+      const savedType = (a.rows.ko ?? Object.values(a.rows)[0])?.discount_type;
+      if (savedType !== "percent") continue;
+      const empty = LANGS.filter((l) => l !== lang && !(a.values[l] > 0));
+      if (empty.length === 0) continue;
+      const name = a.text[lang].title || a.text.ko.title || "이름 없는 작가";
+      out.push(
+        `${name}: 다른 언어의 할인 금액이 비어 있습니다 (${empty.map((l) => LANG_LABEL[l]).join(", ")}).`,
+      );
+    }
+    return out;
+  }
+
+  const saveError = validate(artists.filter((a) => dirtyKeys.includes(a.key)));
+  const hiddenCount = artists.filter((a) => !a.is_published).length;
+
   const status = busy
     ? "저장 중..."
     : saveState === "error"
@@ -489,6 +582,13 @@ export default function CollabManager({
       >
         <button
           type="button"
+          className="admin-action-btn"
+          onClick={() => setPreviewOpen(true)}
+        >
+          미리보기
+        </button>
+        <button
+          type="button"
           className="admin-action-btn admin-action-btn-primary"
           onClick={() => handleSaveAll().catch(() => {})}
           disabled={busy || dirtyKeys.length === 0}
@@ -496,6 +596,25 @@ export default function CollabManager({
           {busy ? "저장 중..." : "저장"}
         </button>
       </AdminActionBar>
+
+      {previewOpen && (
+        <CollabPreview
+          editorLocale={locale}
+          getArtists={previewArtists}
+          hiddenCount={hiddenCount}
+          pricing={pricing}
+          warnings={previewWarnings}
+          onText={previewText}
+          onValue={previewValue}
+          onType={previewType}
+          dirty={dirtyKeys.length > 0}
+          busy={busy}
+          errors={dirtyKeys.length > 0 && saveError ? [saveError] : []}
+          canSave={dirtyKeys.length > 0 && !busy && !saveError}
+          onSave={() => handleSaveAll().catch(() => {})}
+          onClose={() => setPreviewOpen(false)}
+        />
+      )}
     </div>
   );
 }

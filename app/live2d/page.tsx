@@ -2,12 +2,11 @@ import Link from "next/link";
 
 import BackToTopButton from "@/components/BackToTopButton";
 import CollabArtistSection from "@/components/collab/CollabArtistSection";
-import CollabDiscountSummary from "@/components/collab/CollabDiscountSummary";
-import CollabPriceAmount from "@/components/collab/CollabPriceAmount";
 import CollabSelectionProvider from "@/components/collab/CollabSelectionProvider";
 import CommissionFormCTA from "@/components/CommissionFormCTA";
 import LanguageToggle from "@/components/LanguageToggle";
 import Live2DCommissionForm from "@/components/Live2DCommissionForm";
+import Live2DPriceSection from "@/components/live2d/Live2DPriceSection";
 import NoticeAgreementGate from "@/components/NoticeAgreementGate";
 import ProcessTimeline from "@/components/ProcessTimeline";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -17,15 +16,14 @@ import {
   fetchListWithFallback,
   fetchSingleWithFallback,
 } from "@/lib/i18n/fetchWithFallback";
-import { formatPrice } from "@/lib/i18n/formatPrice";
 import { getCurrentLocale } from "@/lib/i18n/locale";
 import { getCollabArtists } from "@/lib/collab/queries";
+import { getLive2DPricing } from "@/lib/live2d/pricing";
 import {
   formatSlotCount,
   formatSlotItemAria,
   getPageMessages,
 } from "@/lib/i18n/page-messages";
-import type { Language } from "@/types/database";
 
 // 어드민의 슬롯/오픈 설정 변경이 즉시 반영되도록 캐싱 비활성화.
 export const dynamic = "force-dynamic";
@@ -33,13 +31,6 @@ export const dynamic = "force-dynamic";
 // 가격은 어드민 페이지(/admin/dashboard/pricing) 에서 관리. price_items 테이블 fetch.
 
 // 작업 과정 / 작업 타입 안내는 어드민 페이지(/admin/dashboard/process) 에서 관리.
-
-// 메인 카드 안 추가금 섹션 부제목 — 페이지 locale 기준 분기 (formatPrice 와 다름).
-const ADDON_LABEL: Record<Language, string> = {
-  ko: "추가금",
-  en: "Add-ons",
-  jp: "オプション",
-};
 
 // 폼이 보일 수 있는 4가지 상태.
 type FormStatus = "open" | "closed" | "no-slots" | "all-filled";
@@ -57,9 +48,7 @@ export default async function Live2DPage() {
   const [
     slotsRes,
     openSetting,
-    liveMains,
-    liveAddonsIllust,
-    liveAddonsRigging,
+    pricing,
     processSteps,
     types,
     typeItems,
@@ -81,50 +70,8 @@ export default async function Live2DPage() {
       },
       locale,
     ),
-    // 메인 가격 + 메인 타입별 추가금 (illust/rigging) 을 각각 별도 fetch.
-    // fetchListWithFallback 가 list 전체 단위 fallback 이라 합쳐 fetch 하면
-    // 한 그룹만 비어있는 locale 에서 그 그룹이 KO fallback 분기를 못 타고 사라짐.
-    fetchListWithFallback(
-      async (lang) => {
-        const res = await supabase
-          .from("price_items")
-          .select("*")
-          .eq("category", "live2d")
-          .eq("is_addon", false)
-          .eq("language", lang)
-          .order("order_num", { ascending: true });
-        return res.data ?? [];
-      },
-      locale,
-    ),
-    fetchListWithFallback(
-      async (lang) => {
-        const res = await supabase
-          .from("price_items")
-          .select("*")
-          .eq("category", "live2d")
-          .eq("is_addon", true)
-          .eq("main_type", "illust")
-          .eq("language", lang)
-          .order("order_num", { ascending: true });
-        return res.data ?? [];
-      },
-      locale,
-    ),
-    fetchListWithFallback(
-      async (lang) => {
-        const res = await supabase
-          .from("price_items")
-          .select("*")
-          .eq("category", "live2d")
-          .eq("is_addon", true)
-          .eq("main_type", "rigging")
-          .eq("language", lang)
-          .order("order_num", { ascending: true });
-        return res.data ?? [];
-      },
-      locale,
-    ),
+    // 메인 가격 + 메인 타입별 추가금 (lib/live2d/pricing, 어드민 협업 작가 미리보기와 공용).
+    getLive2DPricing(supabase, locale),
     fetchListWithFallback(
       async (lang) => {
         const res = await supabase
@@ -173,7 +120,7 @@ export default async function Live2DPage() {
   // 협업 작가 (1단계 목업). 할인 금액은 가격 row 와 같은 language 값으로 계산해야
   // 통화가 섞이지 않는다. 가격 list 는 통째로 fallback 되므로 첫 row 의 language 로 충분.
   const collabArtists = await getCollabArtists(locale);
-  const priceLanguage = liveMains[0]?.language ?? locale;
+  const priceLanguage = pricing.mains[0]?.language ?? locale;
   const pricingArtists =
     priceLanguage === locale
       ? collabArtists
@@ -303,87 +250,15 @@ export default async function Live2DPage() {
           </ScrollReveal>
         )}
 
-        {/* 3. 가격 안내 — 메인 카드들 + 공통 추가금 카드. 어드민 가격 관리 페이지에서 관리. */}
+        {/* 3. 가격 안내 — 메인 카드들 + 공통 추가금 카드. 어드민 가격 관리 페이지에서 관리.
+            마크업은 components/live2d/Live2DPriceSection (어드민 협업 작가 미리보기와 공용). */}
         <ScrollReveal>
-        <section className="l2d-section">
-          <h2 className="l2d-section-title">{pageMessages.section_price}</h2>
-          <CollabDiscountSummary
-            artists={collabArtists}
-            pricingArtists={pricingArtists}
+          <Live2DPriceSection
             locale={locale}
+            pricing={pricing}
+            collabArtists={collabArtists}
+            pricingArtists={pricingArtists}
           />
-          {liveMains.length === 0 ? (
-            <div className="l2d-card l2d-form-placeholder">
-              <p>{pageMessages.price_preparing}</p>
-            </div>
-          ) : (
-            <div className="l2d-grid-2">
-              {liveMains.map((main) => {
-                // 메인 카드의 main_type 에 맞는 추가금 묶기. 일러스트/리깅 외
-                // (main_type=null 등) 의 메인 row 는 추가금 섹션 자체를 노출 안 함.
-                const cardAddons =
-                  main.main_type === "illust"
-                    ? liveAddonsIllust
-                    : main.main_type === "rigging"
-                      ? liveAddonsRigging
-                      : [];
-                return (
-                  <article key={main.id} className="l2d-card l2d-pricecard">
-                    <h3 className="l2d-pricecard-title">{main.item_name}</h3>
-                    <div className="l2d-pricecard-header">
-                      {/* 협업 할인은 "일러스트 + 리깅"(main_type=rigging) 메인 가격에만 적용. */}
-                      <CollabPriceAmount
-                        price={main.price}
-                        language={main.language}
-                        eligible={main.main_type === "rigging"}
-                        pricingArtists={pricingArtists}
-                        labels={{
-                          original: pageMessages.collab_original_price,
-                          discounted: pageMessages.collab_discounted_price,
-                        }}
-                      />
-                      {main.description && (
-                        <p className="l2d-pricecard-base">
-                          ({main.description})
-                        </p>
-                      )}
-                    </div>
-
-                    {cardAddons.length > 0 && (
-                      <>
-                        <hr className="l2d-pricecard-divider" />
-                        <h4 className="l2d-pricecard-addon-title">
-                          {ADDON_LABEL[locale]}
-                        </h4>
-                        <ul className="l2d-pricecard-list">
-                          {cardAddons.map((addon) => (
-                            <li
-                              key={addon.id}
-                              className="l2d-pricecard-item"
-                            >
-                              <span className="l2d-pricecard-label">
-                                {addon.item_name}
-                                {addon.description
-                                  ? ` (${addon.description})`
-                                  : ""}
-                              </span>
-                              <span className="l2d-pricecard-add">
-                                {formatPrice(addon.price, addon.language, {
-                                  isAddon: true,
-                                  isApprox: addon.is_approx,
-                                })}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
         </ScrollReveal>
 
         {/* 4. 신청서 작성. formStatus 에 따라 폼 또는 안내 메시지를 분기 렌더.
