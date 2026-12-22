@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 
 import { formatPrice } from "@/lib/i18n/formatPrice";
@@ -11,12 +12,37 @@ import { useCollabSelection } from "./CollabSelectionProvider";
 
 // Live2D 페이지 "협업 작가" 섹션. 카드 전체가 아니라 우상단 체크 버튼으로만 선택해
 // 카드 안의 "작가님 보러가기" 링크 클릭과 겹치지 않게 했다.
+//
+// slots: 어드민 협업 작가 미리보기가 글자 자리만 바꿔 끼우는 선택 prop.
+// 공개 페이지는 넘기지 않아 출력이 그대로다. 각 함수는 원래 그릴 내용(node) 을 받는다.
+export type CollabArtistSlots = {
+  category?: (artist: CollabArtist, node: ReactNode) => ReactNode;
+  title?: (artist: CollabArtist, node: ReactNode) => ReactNode;
+  description?: (artist: CollabArtist, node: ReactNode) => ReactNode;
+  /** 할인 값 글자 ("10%", "₩100,000") */
+  discountValue?: (artist: CollabArtist, node: ReactNode) => ReactNode;
+  /** 할인 박스 전체 */
+  discount?: (artist: CollabArtist, node: ReactNode) => ReactNode;
+  /** "작가님 보러가기" 링크 */
+  link?: (artist: CollabArtist, node: ReactNode) => ReactNode;
+};
+
+function slot(
+  fn: ((artist: CollabArtist, node: ReactNode) => ReactNode) | undefined,
+  artist: CollabArtist,
+  node: ReactNode,
+): ReactNode {
+  return fn ? fn(artist, node) : node;
+}
+
 export default function CollabArtistSection({
   artists,
   locale,
+  slots,
 }: {
   artists: CollabArtist[];
   locale: Language;
+  slots?: CollabArtistSlots;
 }) {
   const m = getPageMessages(locale);
   const { isSelected, toggle } = useCollabSelection();
@@ -43,7 +69,9 @@ export default function CollabArtistSection({
               className={`l2d-card collab-card${selected ? " is-selected" : ""}`}
             >
               <div className="collab-card-top">
-                <span className="collab-category">{artist.category}</span>
+                <span className="collab-category">
+                  {slot(slots?.category, artist, artist.category)}
+                </span>
                 <button
                   type="button"
                   className={`collab-check${selected ? " is-selected" : ""}`}
@@ -59,24 +87,38 @@ export default function CollabArtistSection({
                 </button>
               </div>
 
-              <h3 className="collab-title">{artist.title}</h3>
-              <p className="collab-desc">{artist.description}</p>
+              <h3 className="collab-title">
+                {slot(slots?.title, artist, artist.title)}
+              </h3>
+              <p className="collab-desc">
+                {slot(slots?.description, artist, artist.description)}
+              </p>
 
-              <div className="collab-discount">
-                <span className="collab-discount-label">
-                  {m.collab_discount_label}
-                </span>
-                <span className="collab-discount-value">{discountText}</span>
-              </div>
+              {slot(
+                slots?.discount,
+                artist,
+                <div className="collab-discount">
+                  <span className="collab-discount-label">
+                    {m.collab_discount_label}
+                  </span>
+                  <span className="collab-discount-value">
+                    {slot(slots?.discountValue, artist, discountText)}
+                  </span>
+                </div>,
+              )}
 
-              <a
-                href={artist.link_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="collab-link"
-              >
-                {m.collab_view_artist}
-              </a>
+              {slot(
+                slots?.link,
+                artist,
+                <a
+                  href={artist.link_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="collab-link"
+                >
+                  {m.collab_view_artist}
+                </a>,
+              )}
             </article>
           );
         })}

@@ -19,6 +19,8 @@ import {
 // 공유하도록 묶는 컨텍스트. 상태 원본은 sessionStorage (lib/collab/selection-store).
 //
 // validIds: 현재 목록에 있는 작가 id. 저장된 값 중 목록에서 빠진 id 는 버린다.
+// value + onChange 를 넘기면 바깥 상태를 쓰고 sessionStorage 는 읽지도 쓰지도 않는다
+// (어드민 협업 작가 미리보기 전용. 눌러 본 선택이 실제 신청서로 따라가지 않게).
 
 type CollabSelectionValue = {
   selectedIds: string[];
@@ -30,6 +32,28 @@ type CollabSelectionValue = {
 const CollabSelectionContext = createContext<CollabSelectionValue | null>(null);
 
 export default function CollabSelectionProvider({
+  validIds,
+  value,
+  onChange,
+  children,
+}: {
+  validIds: string[];
+  value?: string[];
+  onChange?: (ids: string[]) => void;
+  children: ReactNode;
+}) {
+  if (value !== undefined && onChange) {
+    return (
+      <ControlledSelection validIds={validIds} value={value} onChange={onChange}>
+        {children}
+      </ControlledSelection>
+    );
+  }
+  return <StoredSelection validIds={validIds}>{children}</StoredSelection>;
+}
+
+// 방문자용: 선택 원본은 sessionStorage.
+function StoredSelection({
   validIds,
   children,
 }: {
@@ -77,6 +101,46 @@ export default function CollabSelectionProvider({
 
   return (
     <CollabSelectionContext.Provider value={value}>
+      {children}
+    </CollabSelectionContext.Provider>
+  );
+}
+
+// 미리보기용: 바깥 상태. 목록에 없는 id(비공개로 바뀐 작가 등) 는 보이는 선택에서 뺀다.
+function ControlledSelection({
+  validIds,
+  value,
+  onChange,
+  children,
+}: {
+  validIds: string[];
+  value: string[];
+  onChange: (ids: string[]) => void;
+  children: ReactNode;
+}) {
+  const validKey = validIds.join("|");
+  const selectedIds = useMemo(() => {
+    const valid = new Set(validKey ? validKey.split("|") : []);
+    return value.filter((id) => valid.has(id));
+  }, [value, validKey]);
+
+  const ctx = useMemo<CollabSelectionValue>(
+    () => ({
+      selectedIds,
+      isSelected: (id) => selectedIds.includes(id),
+      toggle: (id) =>
+        onChange(
+          selectedIds.includes(id)
+            ? selectedIds.filter((v) => v !== id)
+            : [...selectedIds, id],
+        ),
+      clear: () => onChange([]),
+    }),
+    [selectedIds, onChange],
+  );
+
+  return (
+    <CollabSelectionContext.Provider value={ctx}>
       {children}
     </CollabSelectionContext.Provider>
   );
