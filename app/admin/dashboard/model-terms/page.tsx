@@ -2,7 +2,7 @@ import ModelTermsManager from "@/components/admin/models/ModelTermsManager";
 import { getAiTranslationEnabled } from "@/lib/admin/ai-toggle";
 import { getCurrentLocale } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
-import type { CopyrightRule } from "@/types/database";
+import type { CopyrightRule, Language } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +13,8 @@ export default async function AdminModelTermsPage() {
 
   const [noticeRes, rulesRes, columnsRes, valuesRes, aiTranslationEnabled] =
     await Promise.all([
-      supabase
-        .from("model_term_notices")
-        .select("*")
-        .eq("language", locale)
-        .maybeSingle(),
+      // 세 언어를 모두 읽는다: 편집은 현재 언어 row, 미리보기는 다른 언어의 저장된 내용도 쓴다.
+      supabase.from("model_term_notices").select("*"),
       supabase
         .from("model_copyright_rules")
         .select("*")
@@ -41,9 +38,14 @@ export default async function AdminModelTermsPage() {
     }
   }
 
+  const notices = noticeRes.data ?? [];
+  const savedNotices: Record<Language, string> = { ko: "", en: "", jp: "" };
+  for (const n of notices) savedNotices[n.language] = n.content;
+
   return (
     <ModelTermsManager
-      initialNotice={noticeRes.data ?? null}
+      initialNotice={notices.find((n) => n.language === locale) ?? null}
+      savedNotices={savedNotices}
       // 표 편집기는 copyright_* 행 타입을 받는다. 모델 표는 같은 컬럼 + source_id 라 그대로 넘긴다.
       initialRules={(rulesRes.data ?? []) as unknown as CopyrightRule[]}
       initialColumns={columnsRes.data ?? []}

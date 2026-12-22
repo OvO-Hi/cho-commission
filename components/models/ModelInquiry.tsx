@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
@@ -77,9 +77,6 @@ export default function ModelInquiry({
     };
   }, [open]);
 
-  // X 핸들은 "@cho__913" 처럼 저장돼 있어 프로필 링크용으로 @ 를 뗀다.
-  const xHandle = contact.x.replace(/^@/, "");
-
   return (
     <div className="model-inquiry">
       <button
@@ -101,78 +98,127 @@ export default function ModelInquiry({
 
       {open &&
         createPortal(
-          <div
-            className="admin-modal-overlay model-modal-overlay"
-            onMouseDown={(e) => {
-              // overlay 자체를 눌렀을 때만 닫는다 (모달 안에서 드래그하다 밖에서 놓는 경우 제외).
-              if (e.target === e.currentTarget) setOpen(false);
-            }}
-          >
-            <div
-              ref={dialogRef}
-              className="admin-modal-card model-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={titleId}
-            >
-              <button
-                ref={closeRef}
-                type="button"
-                className="admin-modal-close"
-                aria-label={labels.close}
-                onClick={() => setOpen(false)}
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-              <h2 id={titleId} className="admin-modal-title model-modal-title">
-                {guide.title || labels.button}
-              </h2>
-              {guide.paragraphs.map((p, i) => (
-                <p key={i} className="model-modal-body">
-                  {p}
-                </p>
-              ))}
-              <h3 className="model-modal-contact-heading">
-                {guide.contactHeading}
-              </h3>
-              <ul className="model-modal-contacts">
-                <li>
-                  <span className="model-modal-contact-label">
-                    {guide.xLabel}
-                    <span className="model-modal-contact-colon" aria-hidden="true">
-                      {" :"}
-                    </span>
-                  </span>
-                  <span className="model-modal-contact-value">
-                    <a
-                      href={`https://x.com/${encodeURIComponent(xHandle)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {contact.x}
-                    </a>
-                  </span>
-                </li>
-                <li>
-                  <span className="model-modal-contact-label">
-                    {guide.emailLabel}
-                    <span className="model-modal-contact-colon" aria-hidden="true">
-                      {" :"}
-                    </span>
-                  </span>
-                  <span className="model-modal-contact-value">
-                    <CopyEmailButton
-                      email={contact.email}
-                      labels={{ hint: labels.copyHint, copied: labels.copied }}
-                    />
-                  </span>
-                </li>
-              </ul>
-              <p className="model-modal-closing">{guide.closing}</p>
-            </div>
-          </div>,
+          <ModelInquiryModal
+            guide={guide}
+            contact={contact}
+            labels={labels}
+            titleId={titleId}
+            dialogRef={dialogRef}
+            closeRef={closeRef}
+            onClose={() => setOpen(false)}
+          />,
           document.body,
         )}
+    </div>
+  );
+}
+
+// 모달 본문 (overlay 포함). 공개 페이지는 위 ModelInquiry 가 body 로 portal 해서 쓰고,
+// 어드민 구매 안내 문구 미리보기는 같은 마크업을 iframe 안에 바로 그린다.
+// slots 는 그 미리보기만 쓰는 자리(문구 바로 수정, 연락처 안내). 공개 페이지는 넘기지 않는다.
+export type ModelInquiryModalSlots = {
+  title?: ReactNode;
+  /** 본문 문단 자리 전체 (비어 있는 문단도 수정할 수 있게) */
+  paragraphs?: ReactNode;
+  closing?: ReactNode;
+  wrapContacts?: (node: ReactNode) => ReactNode;
+};
+
+export function ModelInquiryModal({
+  guide,
+  contact,
+  labels,
+  titleId,
+  dialogRef,
+  closeRef,
+  onClose,
+  slots,
+}: {
+  guide: ModelPurchaseGuide;
+  contact: { x: string; email: string };
+  labels: { button: string; close: string; copyHint: string; copied: string };
+  titleId: string;
+  dialogRef?: RefObject<HTMLDivElement>;
+  closeRef?: RefObject<HTMLButtonElement>;
+  onClose: () => void;
+  slots?: ModelInquiryModalSlots;
+}) {
+  // X 핸들은 "@cho__913" 처럼 저장돼 있어 프로필 링크용으로 @ 를 뗀다.
+  const xHandle = contact.x.replace(/^@/, "");
+
+  const contacts = (
+    <ul className="model-modal-contacts">
+      <li>
+        <span className="model-modal-contact-label">
+          {guide.xLabel}
+          <span className="model-modal-contact-colon" aria-hidden="true">
+            {" :"}
+          </span>
+        </span>
+        <span className="model-modal-contact-value">
+          <a
+            href={`https://x.com/${encodeURIComponent(xHandle)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {contact.x}
+          </a>
+        </span>
+      </li>
+      <li>
+        <span className="model-modal-contact-label">
+          {guide.emailLabel}
+          <span className="model-modal-contact-colon" aria-hidden="true">
+            {" :"}
+          </span>
+        </span>
+        <span className="model-modal-contact-value">
+          <CopyEmailButton
+            email={contact.email}
+            labels={{ hint: labels.copyHint, copied: labels.copied }}
+          />
+        </span>
+      </li>
+    </ul>
+  );
+
+  return (
+    <div
+      className="admin-modal-overlay model-modal-overlay"
+      onMouseDown={(e) => {
+        // overlay 자체를 눌렀을 때만 닫는다 (모달 안에서 드래그하다 밖에서 놓는 경우 제외).
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        className="admin-modal-card model-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
+        <button
+          ref={closeRef}
+          type="button"
+          className="admin-modal-close"
+          aria-label={labels.close}
+          onClick={onClose}
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+        <h2 id={titleId} className="admin-modal-title model-modal-title">
+          {slots?.title ?? (guide.title || labels.button)}
+        </h2>
+        {slots?.paragraphs ??
+          guide.paragraphs.map((p, i) => (
+            <p key={i} className="model-modal-body">
+              {p}
+            </p>
+          ))}
+        <h3 className="model-modal-contact-heading">{guide.contactHeading}</h3>
+        {slots?.wrapContacts ? slots.wrapContacts(contacts) : contacts}
+        <p className="model-modal-closing">{slots?.closing ?? guide.closing}</p>
+      </div>
     </div>
   );
 }

@@ -9,11 +9,16 @@ import { SETTING_KEYS } from "@/lib/admin/setting-keys";
 import { useDirtyGuard } from "@/lib/admin/useDirtyGuard";
 import { translateText } from "@/lib/i18n/translate-client";
 import { createClient } from "@/lib/supabase/client";
+import type { SiteContact } from "@/lib/site-contact";
 import type { Database, Language } from "@/types/database";
+
+import GuidePreview, { type GuideText } from "./preview-edit/GuidePreview";
 
 // 모델 판매 관리 > 구매 안내 문구. 모델 상세의 "구매 문의" 모달 문구 (모든 모델 공통).
 // 저장 방식은 사이트 설정과 같다: settings 의 (key, language) row 를 있으면 UPDATE, 없으면 INSERT.
 // 이 화면은 model_guide_* 네 키만 다루고, 연락처(X, 메일)는 사이트 설정에서 관리한다.
+// 미리보기(preview-edit/GuidePreview): 구매 문의 모달을 지금 문구로 보여주고, 문구를 그 자리에서 고친다.
+// 미리보기 언어를 바꾸면 그 언어 문구를 고치므로, 상태는 세 언어를 모두 들고 저장할 때 바뀐 언어만 쓴다.
 
 const FIELDS = [
   { key: SETTING_KEYS.modelGuideTitle, label: "제목", rows: 1, context: "판매 모델 구매 안내 모달 제목" },
@@ -24,6 +29,17 @@ const FIELDS = [
 
 type GuideKey = (typeof FIELDS)[number]["key"];
 type Values = Record<GuideKey, string>;
+type AllValues = Record<Language, Values>;
+
+const LANGS: Language[] = ["ko", "en", "jp"];
+
+// 미리보기 칸 이름 ↔ settings 키
+const TEXT_KEY: Record<keyof GuideText, GuideKey> = {
+  title: SETTING_KEYS.modelGuideTitle,
+  body1: SETTING_KEYS.modelGuideBody1,
+  body2: SETTING_KEYS.modelGuideBody2,
+  closing: SETTING_KEYS.modelGuideClosing,
+};
 
 function toValues(initial: Record<string, string>): Values {
   const v = {} as Values;
@@ -63,28 +79,73 @@ async function upsertForLocale(
 
 export default function ModelGuideManager({
   initial,
+  contacts,
   locale,
   aiTranslationEnabled,
 }: {
-  initial: Record<string, string>;
+  /** 언어별 저장된 값. 그 언어 row 가 하나도 없으면 null (공개 페이지는 KO 로 대체한다) */
+  initial: Record<Language, Record<string, string> | null>;
+  /** 미리보기 모달의 연락처 (사이트 설정 값) */
+  contacts: Record<Language, SiteContact>;
   locale: Language;
   aiTranslationEnabled: boolean;
 }) {
   const router = useRouter();
-  const initialValues = useMemo(() => toValues(initial), [initial]);
-  const [values, setValues] = useState<Values>(initialValues);
-  const [snapshot, setSnapshot] = useState<Values>(initialValues);
+  const initialValues = useMemo(() => {
+    const all = {} as AllValues;
+    for (const l of LANGS) all[l] = toValues(initial[l] ?? {});
+    return all;
+  }, [initial]);
+  const [allValues, setAllValues] = useState<AllValues>(initialValues);
+  const [snapshot, setSnapshot] = useState<AllValues>(initialValues);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
-    setValues(initialValues);
+    setAllValues(initialValues);
     setSnapshot(initialValues);
   }, [initialValues]);
 
-  const changed = FIELDS.filter((f) => values[f.key] !== snapshot[f.key]);
-  useDirtyGuard(changed.length, save);
+  const values = allValues[locale];
+  function setValues(update: (v: Values) => Values) {
+    setAllValues((all) => ({ ...all, [locale]: update(all[locale]) }));
+  }
+
+  // 언어별 바뀐 칸
+  const changedBy = {} as Record<Language, (typeof FIELDS)[number][]>;
+  for (const l of LANGS) {
+    changedBy[l] = FIELDS.filter((f) => allValues[l][f.key] !== snapshot[l][f.key]);
+  }
+  const changedCount = LANGS.reduce((n, l) => n + changedBy[l].length, 0);
+  useDirtyGuard(changedCount, save);
+
+  // 미리보기에 보일 문구. 그 언어가 아직 한 번도 저장되지 않았고 고친 것도 없으면 공개 페이지처럼 KO 문구.
+  function previewText(lang: Language): GuideText {
+    const useKo = lang !== "ko" && initial[lang] === null && changedBy[lang].length === 0;
+    const v = allValues[useKo ? "ko" : lang];
+    return {
+      title: v[TEXT_KEY.title],
+      body1: v[TEXT_KEY.body1],
+      body2: v[TEXT_KEY.body2],
+      closing: v[TEXT_KEY.closing],
+    };
+  }
+
+  function changeFromPreview(lang: Language, patch: Partial<GuideText>) {
+    setAllValues((all) => {
+      // KO 로 대체해 보이던 언어를 처음 고치면 보이던 문구에서 시작한다.
+      const base = { ...all[lang] };
+      if (lang !== "ko" && initial[lang] === null && changedBy[lang].length === 0) {
+        for (const f of FIELDS) base[f.key] = all.ko[f.key];
+      }
+      for (const [k, v] of Object.entries(patch) as [keyof GuideText, string][]) {
+        base[TEXT_KEY[k]] = v;
+      }
+      return { ...all, [lang]: base };
+    });
+  }
 
   function showToast(msg: string) {
     setToast(msg);
@@ -92,13 +153,15 @@ export default function ModelGuideManager({
   }
 
   async function save(): Promise<void> {
-    if (changed.length === 0 || saving) return;
+    if (changedCount === 0 || saving) return;
     setSaving(true);
     setError(null);
     const supabase = createClient();
-    const fields = changed.map((f) => ({ ...f, value: values[f.key].trim() }));
+    const writes = LANGS.flatMap((lang) =>
+      changedBy[lang].map((f) => ({ ...f, lang, value: allValues[lang][f.key].trim() })),
+    );
     const results = await Promise.all(
-      fields.map((f) => upsertForLocale(supabase, f.key, f.value, locale)),
+      writes.map((w) => upsertForLocale(supabase, w.key, w.value, w.lang)),
     );
     const failed = results.find((r) => r.error);
     if (failed) {
@@ -107,11 +170,12 @@ export default function ModelGuideManager({
       setError("저장 중 오류가 발생했습니다. 잠시 후 다시 저장해 보시기 바랍니다.");
       throw new Error(failed.error?.message ?? "save failed");
     }
-    setSnapshot(values);
+    setSnapshot(allValues);
     showToast("저장되었습니다");
 
-    if (locale === "ko" && aiTranslationEnabled) {
-      const translatable = fields.filter((f) => f.value !== "");
+    // KO 에서 바뀐 문구만 번역한다. 같은 칸을 EN, JP 에서 직접 고쳤으면 그 언어는 번역으로 덮지 않는다.
+    if (aiTranslationEnabled) {
+      const translatable = writes.filter((w) => w.lang === "ko" && w.value !== "");
       if (
         translatable.length > 0 &&
         window.confirm(
@@ -126,6 +190,7 @@ export default function ModelGuideManager({
           try {
             const r = await translateText(f.value, ["en", "jp"], f.context);
             for (const lang of ["en", "jp"] as const) {
+              if (changedBy[lang].some((c) => c.key === f.key)) continue;
               const { error: e } = await upsertForLocale(
                 supabase,
                 f.key,
@@ -153,64 +218,89 @@ export default function ModelGuideManager({
   }
 
   return (
-    <form className="admin-main-card" onSubmit={handleSubmit}>
-      <AdminPageHeader
-        title="구매 안내 문구"
-        sub="모델 상세의 구매 문의 창에 표시되는 문구입니다. 모든 모델에 공통이고, 언어 탭마다 따로 입력합니다. 연락처(X, 메일)는 사이트 설정에서 바꿀 수 있습니다."
-        locale={locale}
-      />
+    <>
+      <form className="admin-main-card" onSubmit={handleSubmit}>
+        <AdminPageHeader
+          title="구매 안내 문구"
+          sub="모델 상세의 구매 문의 창에 표시되는 문구입니다. 모든 모델에 공통이고, 언어 탭마다 따로 입력합니다. 연락처(X, 메일)는 사이트 설정에서 바꿀 수 있습니다."
+          locale={locale}
+        />
 
-      <div className="admin-settings-fields">
-        {FIELDS.map((f) => {
-          const id = `model-guide-${f.key}`;
-          return (
-            <div key={f.key} className="admin-settings-field">
-              <label htmlFor={id} className="admin-settings-label">
-                {f.label}
-              </label>
-              {f.rows > 1 ? (
-                <textarea
-                  id={id}
-                  className="admin-form-input admin-settings-textarea"
-                  rows={f.rows}
-                  value={values[f.key]}
-                  onChange={(e) =>
-                    setValues((v) => ({ ...v, [f.key]: e.target.value }))
-                  }
-                />
-              ) : (
-                <input
-                  id={id}
-                  type="text"
-                  className="admin-form-input"
-                  value={values[f.key]}
-                  onChange={(e) =>
-                    setValues((v) => ({ ...v, [f.key]: e.target.value }))
-                  }
-                />
-              )}
-            </div>
-          );
-        })}
-        <p className="admin-settings-hint">
-          본문이 비어 있으면 그 문단은 표시되지 않습니다. 소제목 CONTACT 와 연락처 표기는 고정입니다.
-        </p>
-      </div>
+        <div className="admin-settings-fields">
+          {FIELDS.map((f) => {
+            const id = `model-guide-${f.key}`;
+            return (
+              <div key={f.key} className="admin-settings-field">
+                <label htmlFor={id} className="admin-settings-label">
+                  {f.label}
+                </label>
+                {f.rows > 1 ? (
+                  <textarea
+                    id={id}
+                    className="admin-form-input admin-settings-textarea"
+                    rows={f.rows}
+                    value={values[f.key]}
+                    onChange={(e) =>
+                      setValues((v) => ({ ...v, [f.key]: e.target.value }))
+                    }
+                  />
+                ) : (
+                  <input
+                    id={id}
+                    type="text"
+                    className="admin-form-input"
+                    value={values[f.key]}
+                    onChange={(e) =>
+                      setValues((v) => ({ ...v, [f.key]: e.target.value }))
+                    }
+                  />
+                )}
+              </div>
+            );
+          })}
+          <p className="admin-settings-hint">
+            본문이 비어 있으면 그 문단은 표시되지 않습니다. 소제목 CONTACT 와 연락처 표기는 고정입니다.
+          </p>
+        </div>
 
-      <div className="admin-settings-footer">
-        {error ? (
-          <span className="admin-settings-toast admin-settings-toast-err">{error}</span>
-        ) : toast ? (
-          <span className="admin-settings-toast">{toast}</span>
-        ) : null}
-        <button
-          type="submit"
-          className="admin-action-btn admin-action-btn-primary"
-          disabled={changed.length === 0 || saving}
-        >
-          {saving ? "저장 중..." : "변경사항 저장"}
-        </button>
-      </div>
-    </form>
+        <div className="admin-settings-footer">
+          {error ? (
+            <span className="admin-settings-toast admin-settings-toast-err">{error}</span>
+          ) : toast ? (
+            <span className="admin-settings-toast">{toast}</span>
+          ) : null}
+          <button
+            type="button"
+            className="admin-action-btn"
+            onClick={() => setPreviewOpen(true)}
+            disabled={saving}
+          >
+            미리보기
+          </button>
+          <button
+            type="submit"
+            className="admin-action-btn admin-action-btn-primary"
+            disabled={changedCount === 0 || saving}
+          >
+            {saving ? "저장 중..." : "변경사항 저장"}
+          </button>
+        </div>
+      </form>
+
+      {/* 폼 밖에 둔다: 미리보기 띠의 버튼이 폼 제출로 이어지지 않게 */}
+      {previewOpen && (
+        <GuidePreview
+          editorLocale={locale}
+          getText={previewText}
+          onChange={changeFromPreview}
+          contacts={contacts}
+          dirty={changedCount > 0}
+          busy={saving}
+          canSave={!saving && changedCount > 0}
+          onSave={() => save().catch(() => {})}
+          onClose={() => setPreviewOpen(false)}
+        />
+      )}
+    </>
   );
 }

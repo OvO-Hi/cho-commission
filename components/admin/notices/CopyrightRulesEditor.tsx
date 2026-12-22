@@ -69,6 +69,14 @@ type Props = {
   locale: Language;
   // 생략하면 기존 공지 관리 표(copyright_*).
   variant?: CopyrightTableVariant;
+  // 셀(O X) 을 바로 저장하지 않고 바깥 상태로 다룰 때 (모델 이용 규약: 미리보기와 같은 상태, 저장 버튼으로 저장).
+  // 생략하면 기존처럼 누르는 즉시 저장.
+  cells?: {
+    isChecked: (ruleId: number, columnId: number) => boolean;
+    onToggle: (ruleId: number, columnId: number, next: boolean) => void;
+  };
+  // 행과 열이 바뀔 때 알림 (미리보기가 지금 라벨과 구성을 쓰도록).
+  onShapeChange?: (shape: { rules: CopyrightRule[]; columns: CopyrightColumn[] }) => void;
 };
 
 // 현재 locale 에서 column 라벨이 들어있는 컬럼명.
@@ -100,6 +108,8 @@ export default function CopyrightRulesEditor({
   initialValues,
   locale,
   variant = "commission",
+  cells,
+  onShapeChange,
 }: Props) {
   const router = useRouter();
   // 표 묶음별 테이블. 타입은 copyright_* 기준 (위 TABLES 주석 참고).
@@ -123,6 +133,12 @@ export default function CopyrightRulesEditor({
     for (const v of initialValues) m.set(cellKey(v.rule_id, v.column_id), v.checked);
     setValueMap(m);
   }, [initialValues]);
+
+  const onShapeChangeRef = useRef(onShapeChange);
+  onShapeChangeRef.current = onShapeChange;
+  useEffect(() => {
+    onShapeChangeRef.current?.({ rules, columns });
+  }, [rules, columns]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -353,6 +369,10 @@ export default function CopyrightRulesEditor({
   // 셀 토글 — (rule_id, column_id) upsert
   // ─────────────────────────────────────────────────────────────────────
   async function toggleCell(ruleId: number, columnId: number, next: boolean) {
+    if (cells) {
+      cells.onToggle(ruleId, columnId, next);
+      return;
+    }
     const key = cellKey(ruleId, columnId);
     // 낙관적 업데이트.
     setValueMap((prev) => {
@@ -432,7 +452,11 @@ export default function CopyrightRulesEditor({
                     key={rule.id}
                     rule={rule}
                     columns={sortedColumns}
-                    valueMap={valueMap}
+                    isChecked={(columnId) =>
+                      cells
+                        ? cells.isChecked(rule.id, columnId)
+                        : (valueMap.get(cellKey(rule.id, columnId)) ?? false)
+                    }
                     locale={locale}
                     onUpdateLabel={(patch) => updateRuleLabel(rule.id, patch)}
                     onDelete={() => deleteRule(rule.id)}
@@ -565,7 +589,7 @@ function ColumnHeader({
 function RuleRow({
   rule,
   columns,
-  valueMap,
+  isChecked,
   locale,
   onUpdateLabel,
   onDelete,
@@ -574,7 +598,7 @@ function RuleRow({
 }: {
   rule: CopyrightRule;
   columns: CopyrightColumn[];
-  valueMap: Map<string, boolean>;
+  isChecked: (columnId: number) => boolean;
   locale: Language;
   onUpdateLabel: (patch: {
     label?: string;
@@ -661,7 +685,7 @@ function RuleRow({
         />
       </td>
       {columns.map((c) => {
-        const checked = valueMap.get(cellKey(rule.id, c.id)) ?? false;
+        const checked = isChecked(c.id);
         return (
           <td key={c.id} className="admin-copyright-check-cell">
             <input

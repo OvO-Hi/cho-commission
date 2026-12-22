@@ -7,6 +7,7 @@
 // - 이용 규약: model_term_notices + model_copyright_* (모델 판매 전용, 커미션 공지와 별개).
 
 import { MODEL_GUIDE_KEYS, SETTING_KEYS } from "@/lib/admin/setting-keys";
+import { MODEL_GUIDE_FIXED } from "@/lib/models/guide";
 import {
   fetchListWithFallback,
   fetchSingleWithFallback,
@@ -74,12 +75,8 @@ export async function getSaleModelBySlug(
   return row ? toView(row) : null;
 }
 
-// 소제목과 연락처 라벨은 관리 대상이 아닌 고정값.
-const GUIDE_FIXED = {
-  contactHeading: "CONTACT",
-  xLabel: "X (Twitter)",
-  emailLabel: "E-mail",
-};
+// 소제목과 연락처 라벨은 관리 대상이 아닌 고정값 (lib/models/guide.ts).
+const GUIDE_FIXED = MODEL_GUIDE_FIXED;
 
 export async function getModelPurchaseGuide(
   locale: Language,

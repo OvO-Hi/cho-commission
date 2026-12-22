@@ -346,3 +346,107 @@
   accent-color: #6aa94b;
   cursor: pointer;
 }
+
+.admin-model-preview-body.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ─── 모델 상세 자리 표시 (이용 규약, 구매 안내 문구 미리보기) ─── */
+.mpe-ghost {
+  position: relative;
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mpe-ghost-media {
+  height: 320px;
+  border-radius: 18px;
+  background: rgba(58, 58, 58, 0.08);
+}
+
+.mpe-ghost-bar,
+.mpe-ghost-pill,
+.mpe-ghost-btn {
+  display: block;
+  border-radius: 6px;
+  background: rgba(58, 58, 58, 0.1);
+}
+
+.mpe-ghost-bar {
+  height: 12px;
+}
+
+.mpe-ghost-pill {
+  width: 56px;
+  height: 20px;
+  border-radius: 999px;
+}
+
+.mpe-ghost-title {
+  width: 55%;
+  height: 24px;
+}
+
+.mpe-ghost-price {
+  width: 35%;
+  height: 20px;
+  background: rgba(255, 143, 177, 0.25);
+}
+
+.mpe-ghost-btn {
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(158, 225, 122, 0.4);
+}
+
+.mpe-ghost-caption {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #777;
+  font-size: 0.75rem;
+}
+
+/* 구매 안내 미리보기: 모달 뒤 배경. fixed 라 문서 높이에 들어가지 않는다
+   (100vh 로 두면 iframe 높이와 서로 키운다). 모달 overlay(z-index 100) 아래. */
+.mpe-guide-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ─── 저작권 범위 표의 O X 바로 바꾸기 ─── */
+.mpe-cell {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 28px;
+  margin: -4px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: var(--cursor-pointer, pointer);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mpe-cell:hover,
+.mpe-cell:focus-visible {
+  border-color: rgba(106, 169, 75, 0.55);
+  background: rgba(158, 225, 122, 0.15);
+  outline: none;
+}
+
+@media (hover: none) {
+  .mpe-cell {
+    border-color: rgba(106, 169, 75, 0.3);
+  }
+}

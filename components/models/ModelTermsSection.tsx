@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { getPageMessages } from "@/lib/i18n/page-messages";
 import type { ModelTermsData } from "@/lib/models/queries";
 import { sanitizeRich } from "@/lib/utils/sanitize";
@@ -19,14 +21,42 @@ type TableRule = Pick<CopyrightRule, "id" | "label" | "label_en" | "label_jp">;
 // 저작권 표 마크업은 app/notice/page.tsx 의 CopyrightTable 과 같다. 그 함수는 notice 페이지 파일
 // 안의 로컬 함수라, 기존 페이지를 수정하지 않기 위해 여기서 같은 마크업을 쓴다.
 // 2단계에서 notice 페이지 쪽을 이 컴포넌트(CopyrightTable export) 로 합치면 중복이 사라진다.
+//
+// slots: 어드민 이용 규약 미리보기만 쓰는 자리 (공지 목록 안내, 표의 O X 바로 바꾸기). 공개 페이지는 넘기지 않는다.
+export type CopyrightCellRender = (cell: {
+  ruleId: number;
+  columnId: number;
+  allowed: boolean;
+  mark: ReactNode;
+}) => ReactNode;
+
+export type ModelTermsSlots = {
+  wrapNotice?: (node: ReactNode) => ReactNode;
+  renderCell?: CopyrightCellRender;
+};
+
 export default function ModelTermsSection({
   data,
   locale,
+  slots,
 }: {
   data: ModelTermsData;
   locale: Language;
+  slots?: ModelTermsSlots;
 }) {
   const m = getPageMessages(locale);
+  const noticeCard = (
+    <div className="notice-card">
+      {data.noticeHtml.trim() ? (
+        <div
+          className="notice-rich"
+          dangerouslySetInnerHTML={{ __html: sanitizeRich(data.noticeHtml) }}
+        />
+      ) : (
+        <p className="notice-empty">{m.notice_empty}</p>
+      )}
+    </div>
+  );
 
   return (
     <section className="l2d-section model-terms-section">
@@ -34,16 +64,7 @@ export default function ModelTermsSection({
 
       <div className="model-terms-group">
         <h3 className="model-terms-subtitle">{m.notice_section_notice}</h3>
-        <div className="notice-card">
-          {data.noticeHtml.trim() ? (
-            <div
-              className="notice-rich"
-              dangerouslySetInnerHTML={{ __html: sanitizeRich(data.noticeHtml) }}
-            />
-          ) : (
-            <p className="notice-empty">{m.notice_empty}</p>
-          )}
-        </div>
+        {slots?.wrapNotice ? slots.wrapNotice(noticeCard) : noticeCard}
       </div>
 
       <div className="model-terms-group">
@@ -54,6 +75,7 @@ export default function ModelTermsSection({
             columns={data.columns}
             values={data.values}
             locale={locale}
+            renderCell={slots?.renderCell}
           />
         </div>
       </div>
@@ -80,11 +102,14 @@ export function CopyrightTable({
   columns,
   values,
   locale,
+  renderCell,
 }: {
   rules: TableRule[];
   columns: CopyrightColumn[];
   values: CopyrightRuleValue[];
   locale: Language;
+  /** 어드민 미리보기 전용. 없으면 O / X 표시 그대로 */
+  renderCell?: CopyrightCellRender;
 }) {
   const m = getPageMessages(locale);
   if (rules.length === 0 || columns.length === 0) {
@@ -114,23 +139,20 @@ export function CopyrightTable({
               <th scope="row">{pickRuleLabel(rule, locale)}</th>
               {columns.map((c) => {
                 const allowed = valueMap.get(`${rule.id}:${c.id}`) ?? false;
+                const mark = allowed ? (
+                  <span className="notice-mark notice-mark-o" aria-label={m.notice_cell_yes_aria}>
+                    O
+                  </span>
+                ) : (
+                  <span className="notice-mark notice-mark-x" aria-label={m.notice_cell_no_aria}>
+                    X
+                  </span>
+                );
                 return (
                   <td key={c.id}>
-                    {allowed ? (
-                      <span
-                        className="notice-mark notice-mark-o"
-                        aria-label={m.notice_cell_yes_aria}
-                      >
-                        O
-                      </span>
-                    ) : (
-                      <span
-                        className="notice-mark notice-mark-x"
-                        aria-label={m.notice_cell_no_aria}
-                      >
-                        X
-                      </span>
-                    )}
+                    {renderCell
+                      ? renderCell({ ruleId: rule.id, columnId: c.id, allowed, mark })
+                      : mark}
                   </td>
                 );
               })}
